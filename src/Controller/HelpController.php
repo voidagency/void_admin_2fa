@@ -18,15 +18,15 @@ class HelpController extends ControllerBase {
    * Store pages of the recommended applications.
    */
   public const APPS = [
-    'google' => [
-      'name' => 'Google Authenticator',
-      'android' => 'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2',
-      'ios' => 'https://apps.apple.com/app/google-authenticator/id388497605',
-    ],
     'microsoft' => [
       'name' => 'Microsoft Authenticator',
       'android' => 'https://play.google.com/store/apps/details?id=com.azure.authenticator',
       'ios' => 'https://apps.apple.com/app/microsoft-authenticator/id983156458',
+    ],
+    'google' => [
+      'name' => 'Google Authenticator',
+      'android' => 'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2',
+      'ios' => 'https://apps.apple.com/app/google-authenticator/id388497605',
     ],
   ];
 

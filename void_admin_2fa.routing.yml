@@ -8,3 +8,33 @@ void_admin_2fa.help:
     _access: 'TRUE'
   options:
     _maintenance_access: TRUE
+
+void_admin_2fa.recovery:
+  path: '/securite/double-authentification/recuperation/{user}/{token}'
+  defaults:
+    _form: '\Drupal\void_admin_2fa\Form\RecoveryLoginForm'
+    _title: 'Two-factor authentication recovery'
+  requirements:
+    # Public: the one-use token is checked by the form.
+    _access: 'TRUE'
+    user: \d+
+  options:
+    no_cache: TRUE
+    parameters:
+      user:
+        type: entity:user
+
+void_admin_2fa.recovery_issue:
+  path: '/user/{user}/security/tfa/recovery-link'
+  defaults:
+    _form: '\Drupal\void_admin_2fa\Form\RecoveryIssueForm'
+    _title: 'Two-factor authentication recovery link'
+  requirements:
+    _permission: 'administer users'
+    _void_admin_2fa_not_own_account: 'TRUE'
+    user: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      user:
+        type: entity:user

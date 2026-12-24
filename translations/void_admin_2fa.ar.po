@@ -37,9 +37,6 @@ msgstr "أدخل الرمز المكوّن من 6 أرقام الذي يعرضه
 msgid "3. Keep your recovery codes"
 msgstr "3. احتفظ برموز الاسترداد"
 
-msgid "At the end of the setup, the site shows recovery codes. Each code works once, instead of the application code. Print them or store them in a password manager, away from your phone."
-msgstr "في نهاية الإعداد، يعرض الموقع رموز استرداد. يُستخدم كل رمز مرة واحدة بدلًا من رمز التطبيق. اطبعها أو احفظها في مدير كلمات المرور، بعيدًا عن هاتفك."
-
 msgid "4. Log in"
 msgstr "4. سجّل الدخول"
 
@@ -73,5 +70,65 @@ msgstr "المصادقة الثنائية غير متاحة: مفتاح التش
 msgid "Two-factor authentication is not available: the encryption key has changed since your application was set up. Contact the technical team."
 msgstr "المصادقة الثنائية غير متاحة: تغيّر مفتاح التشفير منذ إعداد تطبيقك. اتصل بالفريق التقني."
 
-msgid "The time allowed to set up two-factor authentication is over. Ask an administrator to reset your access."
-msgstr "انتهت المهلة المسموح بها لإعداد المصادقة الثنائية. اطلب من أحد المسؤولين إعادة تعيين وصولك."
+msgid "Any TOTP-compatible application works (6-digit codes renewed every 30 seconds), including a password manager that can generate these codes. Well-known examples:"
+msgstr "يعمل أي تطبيق متوافق مع TOTP (رموز من 6 أرقام تتجدد كل 30 ثانية)، بما في ذلك مدير كلمات مرور قادر على توليد هذه الرموز. أمثلة معروفة:"
+
+msgid "After the setup, generate your recovery codes from the two-factor authentication page of your account. Each code works once, instead of the application code."
+msgstr "بعد الإعداد، أنشئ رموز الاسترداد من صفحة المصادقة الثنائية في حسابك. يُستخدم كل رمز مرة واحدة بدلًا من رمز التطبيق."
+
+msgid "Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again."
+msgstr "احفظ هذه الرموز الآن، في مدير كلمات المرور أو على ورقة محفوظة في مكان آمن. يُستخدم كل رمز مرة واحدة فقط. بدونها، إذا فقدت هاتفك، لن يتمكن من إعادة وصولك سوى أحد المسؤولين."
+
+msgid "Without a recovery code, an administrator checks your identity, resets your second factor and hands you a recovery link: it works once, for a limited time, and only opens the setup of the application."
+msgstr "بدون رمز استرداد، يتحقق أحد المسؤولين من هويتك ويعيد تعيين العامل الثاني ويسلّمك رابط استرداد: يعمل مرة واحدة ولمدة محدودة، ولا يفتح سوى إعداد التطبيق."
+
+msgid "I have saved my recovery codes"
+msgstr "لقد حفظت رموز الاسترداد"
+
+msgid "You have no recovery code left. Generate new ones now: without them, if you lose your phone, only an administrator can give you access again."
+msgstr "لم يتبق لديك أي رمز استرداد. أنشئ رموزًا جديدة الآن: بدونها، إذا فقدت هاتفك، لن يتمكن من إعادة وصولك سوى أحد المسؤولين."
+
+msgid "Only one recovery code left. Generate new ones now."
+msgstr "لم يتبق سوى رمز استرداد واحد. أنشئ رموزًا جديدة الآن."
+
+msgid "@count recovery codes left."
+msgstr "رموز الاسترداد المتبقية: @count."
+
+msgid "Generate new recovery codes (the current ones will stop working)"
+msgstr "إنشاء رموز استرداد جديدة (ستتوقف الرموز الحالية عن العمل)"
+
+msgid "This page needs an active two-factor authentication. Set up your authenticator application first."
+msgstr "تتطلب هذه الصفحة مصادقة ثنائية مفعّلة. أعدّ تطبيق المصادقة أولًا."
+
+msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
+msgstr "تمت إعادة تعيين المصادقة الثنائية. اطلب من أحد المسؤولين رابط استرداد لإعدادها من جديد."
+
+msgid "The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link."
+msgstr "انتهت المهلة المسموح بها لإعداد المصادقة الثنائية. اطلب رابط استرداد من أحد المسؤولين."
+
+msgid "Two-factor authentication set up on @date."
+msgstr "تم إعداد المصادقة الثنائية في @date."
+
+msgid "Last recovery link used on @date. If it was not you, contact @contact."
+msgstr "آخر رابط استرداد استُخدم في @date. إذا لم تكن أنت، اتصل بـ @contact."
+
+msgid "the administrator of the site"
+msgstr "مسؤول الموقع"
+
+msgid "Two-factor authentication recovery"
+msgstr "استرداد المصادقة الثنائية"
+
+msgid "This one-use link opens the setup of your two-factor authentication. You will need your password and your phone."
+msgstr "يفتح هذا الرابط ذو الاستخدام الواحد إعداد المصادقة الثنائية. ستحتاج إلى كلمة المرور وهاتفك."
+
+msgid "Set up two-factor authentication"
+msgstr "إعداد المصادقة الثنائية"
+
+msgid "This recovery link has expired. Ask an administrator for a new one."
+msgstr "انتهت صلاحية رابط الاسترداد هذا. اطلب رابطًا جديدًا من أحد المسؤولين."
+
+msgid "This recovery link is not valid or was already used. Ask an administrator for a new one."
+msgstr "رابط الاسترداد هذا غير صالح أو استُخدم من قبل. اطلب رابطًا جديدًا من أحد المسؤولين."
+
+msgid "Set up two-factor authentication before changing your e-mail address."
+msgstr "أعدّ المصادقة الثنائية قبل تغيير بريدك الإلكتروني."

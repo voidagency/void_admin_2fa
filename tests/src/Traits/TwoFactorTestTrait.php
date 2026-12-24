@@ -5,13 +5,23 @@ declare(strict_types=1);
 namespace Drupal\Tests\void_admin_2fa\Traits;
 
 use Drupal\Component\Serialization\Json;
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Logger\RfcLoggerTrait;
+use Drupal\Core\Session\AnonymousUserSession;
+use Drupal\tfa\Commands\TfaTokenManagement;
+use Drupal\tfa\Form\EntryForm;
 use Drupal\user\Entity\Role;
+use Drupal\user\OneTimeAuthentication;
 use Drupal\user\UserInterface;
 use Drupal\void_admin_2fa\TwoFactorSettings;
+use Drupal\void_admin_2fa_test\TestTime;
+use Drush\Drush;
 use Otp\GoogleAuthenticator;
 use Otp\Otp;
 use ParagonIE\ConstantTime\Encoding;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -113,7 +123,8 @@ trait TwoFactorTestTrait {
    * Current TOTP code of a seed.
    */
   protected function totp(string $seed): string {
-    return (new Otp())->totp(Encoding::base32DecodeUpper($seed));
+    // At the time of the test clock: tfa checks the code with it.
+    return (new Otp())->totp(Encoding::base32DecodeUpper($seed), (int) floor($this->now() / 30));
   }
 
   /**
@@ -161,6 +172,149 @@ trait TwoFactorTestTrait {
    */
   protected function currentUid(): int {
     return (int) $this->container->get('current_user')->id();
+  }
+
+  /**
+   * Moves the test clock (TestTime) to an offset from now, in seconds.
+   */
+  protected function setClock(int $offset): void {
+    $this->container->get('state')->set(TestTime::STATE, $offset);
+  }
+
+  /**
+   * Current time of the test clock.
+   */
+  protected function now(): int {
+    return $this->container->get('datetime.time')->getRequestTime();
+  }
+
+  /**
+   * Submits a login form.
+   */
+  protected function submitLogin(string $path, string $name): Response {
+    return $this->request('POST', $path, [
+      'name' => $name,
+      'pass' => $this->password,
+      'form_id' => 'user_login_form',
+      'op' => 'Log in',
+    ]);
+  }
+
+  /**
+   * Submits the tfa code form of an account on its route.
+   *
+   * In-process: sessions are not saved in CLI, so the HTTP kernel loses the
+   * tfa context between the password and the code. The route is the real
+   * one (the guard checks it), the code check is tfa's.
+   */
+  protected function submitEntryForm(UserInterface $account, string $code): void {
+    $uid = (int) $account->id();
+    $request = Request::create('/tfa/' . $uid . '/hash', 'POST');
+    $request->setSession($this->container->get('session'));
+    $request->attributes->add($this->container->get('router.no_access_checks')->matchRequest($request));
+    $this->container->get('request_stack')->push($request);
+    $form_state = (new FormState())->setValues(['code' => $code]);
+    $form_state->addBuildInfo('args', [$uid, 'hash']);
+    (new \ReflectionProperty(FormState::class, 'anyErrors'))->setValue(NULL, FALSE);
+    $this->container->get('form_builder')->submitForm(EntryForm::class, $form_state);
+    $this->container->get('request_stack')->pop();
+  }
+
+  /**
+   * Logs in an enrolled account: password, then its TOTP code.
+   */
+  protected function loginWithCode(UserInterface $account, string $seed): void {
+    $this->submitLogin('/user/login', $account->getAccountName());
+    $this->submitEntryForm($account, $this->totp($seed));
+  }
+
+  /**
+   * Path of user.reset.login for the account (drush uli, reset mail).
+   */
+  protected function oneTimeLoginPath(UserInterface $account): string {
+    // Fresh copy: the hash covers the last login time.
+    $storage = $this->container->get('entity_type.manager')->getStorage('user');
+    $storage->resetCache([$account->id()]);
+    $account = $storage->load($account->id());
+    $timestamp = $this->now();
+    $hash = $this->container->has(OneTimeAuthentication::class)
+      ? $this->container->get(OneTimeAuthentication::class)->generateHmac($account, $timestamp)
+      : user_pass_rehash($account, $timestamp);
+    return '/user/reset/' . $account->id() . "/$timestamp/$hash/login";
+  }
+
+  /**
+   * Ends the session of the current account.
+   */
+  protected function logout(): void {
+    $this->container->get('current_user')->setAccount(new AnonymousUserSession());
+  }
+
+  /**
+   * Resets the second factor with the tfa Drush service (drush tfa:reset-user).
+   */
+  protected function tfaResetByDrush(UserInterface $account): void {
+    if (!function_exists('dt')) {
+      // dt() of Drush, used by the tfa service.
+      require_once dirname((new \ReflectionClass(Drush::class))->getFileName(), 2) . '/includes/output.inc';
+    }
+    $io = $this->createMock(SymfonyStyle::class);
+    $io->method('confirm')->willReturn(TRUE);
+    $service = new TfaTokenManagement(
+      $this->container->get('plugin.manager.mail'),
+      $this->container->get('user.data'),
+      $this->container->get('entity_type.manager'),
+      $this->container->get('logger.channel.tfa'),
+    );
+    $service->resetUserTfaData(['name' => $account->getAccountName(), 'uid' => NULL, 'mail' => NULL], $io);
+  }
+
+  /**
+   * Collects the messages logged from now on.
+   */
+  protected function captureLogs(): object {
+    $logger = new class() implements LoggerInterface {
+      use RfcLoggerTrait;
+
+      /**
+       * Messages logged, placeholders replaced.
+       *
+       * @var string[]
+       */
+      public array $messages = [];
+
+      /**
+       * {@inheritdoc}
+       */
+      public function log($level, string|\Stringable $message, array $context = []): void {
+        $placeholders = [];
+        foreach ($context as $key => $value) {
+          if (is_scalar($value) && in_array($key[0] ?? '', ['@', '%', ':'], TRUE)) {
+            $placeholders[$key] = $value;
+          }
+        }
+        $this->messages[] = strtr((string) $message, $placeholders);
+      }
+
+      /**
+       * Messages matching a regular expression.
+       */
+      public function grep(string $pattern): array {
+        return array_values(preg_grep($pattern, $this->messages));
+      }
+
+    };
+    $this->container->get('logger.factory')->addLogger($logger);
+    return $logger;
+  }
+
+  /**
+   * The tfa settings as tfa reads them (overrides applied, cache reset).
+   */
+  protected function effectiveTfaSettings(): ImmutableConfig {
+    $factory = $this->container->get('config.factory');
+    $factory->reset('tfa.settings');
+    return $factory->get('tfa.settings');
   }
 
 }

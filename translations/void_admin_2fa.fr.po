@@ -37,9 +37,6 @@ msgstr "Saisissez le code à 6 chiffres affiché par l'application pour confirme
 msgid "3. Keep your recovery codes"
 msgstr "3. Conservez vos codes de secours"
 
-msgid "At the end of the setup, the site shows recovery codes. Each code works once, instead of the application code. Print them or store them in a password manager, away from your phone."
-msgstr "À la fin de la configuration, le site affiche des codes de secours. Chaque code sert une seule fois, à la place du code de l'application. Imprimez-les ou rangez-les dans un gestionnaire de mots de passe, ailleurs que sur votre téléphone."
-
 msgid "4. Log in"
 msgstr "4. Connectez-vous"
 
@@ -109,5 +106,92 @@ msgstr "Exemptions de la double authentification"
 msgid "These accounts are listed in exempt_accounts but have a back-office access: they stay subject to two-factor authentication. Only service accounts without back-office access can be exempt."
 msgstr "Ces comptes sont listés dans exempt_accounts mais ont un accès au back-office : ils restent soumis à la double authentification. Seuls des comptes de service sans accès au back-office peuvent être exemptés."
 
-msgid "The time allowed to set up two-factor authentication is over. Ask an administrator to reset your access."
-msgstr "Le délai pour configurer la double authentification est dépassé. Demandez à un administrateur de réinitialiser votre accès."
+msgid "Any TOTP-compatible application works (6-digit codes renewed every 30 seconds), including a password manager that can generate these codes. Well-known examples:"
+msgstr "Toute application compatible TOTP fonctionne (codes à 6 chiffres renouvelés toutes les 30 secondes), y compris un gestionnaire de mots de passe qui sait générer ces codes. Exemples connus :"
+
+msgid "After the setup, generate your recovery codes from the two-factor authentication page of your account. Each code works once, instead of the application code."
+msgstr "Après la configuration, générez vos codes de secours depuis la page de double authentification de votre compte. Chaque code sert une seule fois, à la place du code de l'application."
+
+msgid "Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again."
+msgstr "Enregistrez ces codes maintenant, dans un gestionnaire de mots de passe ou sur papier rangé en lieu sûr. Chaque code ne sert qu'une fois. Sans eux, si vous perdez votre téléphone, seul un administrateur pourra vous redonner l'accès."
+
+msgid "Without a recovery code, an administrator checks your identity, resets your second factor and hands you a recovery link: it works once, for a limited time, and only opens the setup of the application."
+msgstr "Sans code de secours, un administrateur vérifie votre identité, réinitialise votre second facteur et vous remet un lien de récupération : il sert une seule fois, pendant une durée limitée, et n'ouvre que la configuration de l'application."
+
+msgid "I have saved my recovery codes"
+msgstr "J'ai enregistré mes codes de secours"
+
+msgid "You have no recovery code left. Generate new ones now: without them, if you lose your phone, only an administrator can give you access again."
+msgstr "Il ne vous reste aucun code de secours. Générez-en de nouveaux maintenant : sans eux, si vous perdez votre téléphone, seul un administrateur pourra vous redonner l'accès."
+
+msgid "Only one recovery code left. Generate new ones now."
+msgstr "Il ne vous reste qu'un code de secours. Générez-en de nouveaux maintenant."
+
+msgid "@count recovery codes left."
+msgstr "Codes de secours restants : @count."
+
+msgid "Generate new recovery codes (the current ones will stop working)"
+msgstr "Générer de nouveaux codes de secours (les codes actuels ne fonctionneront plus)"
+
+msgid "This page needs an active two-factor authentication. Set up your authenticator application first."
+msgstr "Cette page exige une double authentification active. Configurez d'abord votre application d'authentification."
+
+msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
+msgstr "Votre double authentification a été réinitialisée. Demandez un lien de récupération à un administrateur pour la configurer à nouveau."
+
+msgid "The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link."
+msgstr "Le délai pour configurer la double authentification est dépassé. Demandez un lien de récupération à un administrateur."
+
+msgid "Two-factor authentication set up on @date."
+msgstr "Double authentification configurée le @date."
+
+msgid "Last recovery link used on @date. If it was not you, contact @contact."
+msgstr "Dernier lien de récupération utilisé le @date. Si ce n'était pas vous, contactez @contact."
+
+msgid "the administrator of the site"
+msgstr "l'administrateur du site"
+
+msgid "Two-factor authentication recovery"
+msgstr "Récupération de la double authentification"
+
+msgid "This one-use link opens the setup of your two-factor authentication. You will need your password and your phone."
+msgstr "Ce lien à usage unique ouvre la configuration de votre double authentification. Il vous faudra votre mot de passe et votre téléphone."
+
+msgid "Set up two-factor authentication"
+msgstr "Configurer la double authentification"
+
+msgid "This recovery link has expired. Ask an administrator for a new one."
+msgstr "Ce lien de récupération a expiré. Demandez-en un nouveau à un administrateur."
+
+msgid "This recovery link is not valid or was already used. Ask an administrator for a new one."
+msgstr "Ce lien de récupération n'est pas valide ou a déjà servi. Demandez-en un nouveau à un administrateur."
+
+msgid "Set up two-factor authentication before changing your e-mail address."
+msgstr "Configurez la double authentification avant de changer votre adresse e-mail."
+
+msgid "Two-factor authentication recovery link"
+msgstr "Lien de récupération de la double authentification"
+
+msgid "Issue a recovery link for %name?"
+msgstr "Délivrer un lien de récupération pour %name ?"
+
+msgid "Check the identity of the owner first. The link can be used once, for a limited time, and only opens the setup of the second factor. Hand it over yourself: it is not sent by mail."
+msgstr "Vérifiez d'abord l'identité du titulaire. Le lien sert une seule fois, pendant une durée limitée, et n'ouvre que la configuration du second facteur. Remettez-le vous-même : il n'est pas envoyé par mail."
+
+msgid "Recovery link, to hand over to the owner: @url"
+msgstr "Lien de récupération, à remettre au titulaire : @url"
+
+msgid "2FA recovery link"
+msgstr "Lien de récupération 2FA"
+
+msgid "Two-factor authentication: ignored roles"
+msgstr "Double authentification : rôles ignorés"
+
+msgid "These roles are listed in the settings but have no effect: plain authenticated users stay out of two-factor authentication."
+msgstr "Ces rôles sont listés dans les réglages mais n'ont pas d'effet : les simples utilisateurs authentifiés restent hors de la double authentification."
+
+msgid "Two-factor authentication: roles to review"
+msgstr "Double authentification : rôles à examiner"
+
+msgid "Not subject to two-factor authentication, but with a restricted or administration permission. Add them to required_roles if they are back-office roles."
+msgstr "Non soumis à la double authentification, mais avec une permission restreinte ou d'administration. Ajoutez-les à required_roles si ce sont des rôles du back-office."

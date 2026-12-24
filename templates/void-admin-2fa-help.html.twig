@@ -13,12 +13,13 @@
   <p>{{ 'Administration accounts of this site are protected by two-factor authentication: after your password, you enter a 6-digit code shown by an application on your phone. The code changes every 30 seconds.'|t }}</p>
 
   <h2>{{ '1. Install an authenticator application'|t }}</h2>
+  <p>{{ 'Any TOTP-compatible application works (6-digit codes renewed every 30 seconds), including a password manager that can generate these codes. Well-known examples:'|t }}</p>
   <ul>
     {% for app in apps %}
       <li>
         <strong>{{ app.name }}</strong> :
-        <a href="{{ app.android }}" rel="noopener" target="_blank">{{ 'Google Play (Android)'|t }}</a>,
-        <a href="{{ app.ios }}" rel="noopener" target="_blank">{{ 'App Store (iPhone)'|t }}</a>
+        <a href="{{ app.android }}" rel="noopener noreferrer" target="_blank">{{ 'Google Play (Android)'|t }}</a>,
+        <a href="{{ app.ios }}" rel="noopener noreferrer" target="_blank">{{ 'App Store (iPhone)'|t }}</a>
       </li>
     {% endfor %}
   </ul>
@@ -31,13 +32,15 @@
   </ol>
 
   <h2>{{ '3. Keep your recovery codes'|t }}</h2>
-  <p>{{ 'At the end of the setup, the site shows recovery codes. Each code works once, instead of the application code. Print them or store them in a password manager, away from your phone.'|t }}</p>
+  <p>{{ 'After the setup, generate your recovery codes from the two-factor authentication page of your account. Each code works once, instead of the application code.'|t }}</p>
+  <p><strong>{{ 'Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again.'|t }}</strong></p>
 
   <h2>{{ '4. Log in'|t }}</h2>
   <p>{{ 'After your password, enter the code shown by the application. If the code is refused, check that the time of your phone is set automatically.'|t }}</p>
 
   <h2>{{ 'Lost or changed phone'|t }}</h2>
   <p>{{ 'Log in with a recovery code, then set up the application again on your new phone.'|t }}</p>
+  <p>{{ 'Without a recovery code, an administrator checks your identity, resets your second factor and hands you a recovery link: it works once, for a limited time, and only opens the setup of the application.'|t }}</p>
   {% if contact %}
     <p>{% trans %}Without a recovery code, contact {{ contact }}: an administrator will reset your second factor after checking your identity.{% endtrans %}</p>
   {% else %}

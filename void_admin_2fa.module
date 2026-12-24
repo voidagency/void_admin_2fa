@@ -5,6 +5,7 @@
  * Mandatory two-factor authentication for the back-office roles.
  */
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -27,6 +28,15 @@ function void_admin_2fa_help($route_name, RouteMatchInterface $route_match) {
 }
 
 /**
+ * Implements hook_rebuild().
+ *
+ * Settings warnings in the log at each cache rebuild (deployments).
+ */
+function void_admin_2fa_rebuild() {
+  \Drupal::service('void_admin_2fa.policy')->warnLockedRoles();
+}
+
+/**
  * Implements hook_theme().
  */
 function void_admin_2fa_theme() {
@@ -39,6 +49,42 @@ function void_admin_2fa_theme() {
       ],
     ],
   ];
+}
+
+/**
+ * Implements hook_entity_operation().
+ */
+function void_admin_2fa_entity_operation(EntityInterface $entity) {
+  $operations = [];
+  if ($entity instanceof UserInterface) {
+    $url = Url::fromRoute('void_admin_2fa.recovery_issue', ['user' => $entity->id()]);
+    if ($url->access()) {
+      $operations['void_admin_2fa_recovery'] = [
+        'title' => t('2FA recovery link'),
+        'url' => $url,
+        'weight' => 51,
+      ];
+    }
+  }
+  return $operations;
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for user.
+ *
+ * Before an active second factor, an account cannot change its own e-mail
+ * address (a password thief would keep the account).
+ */
+function void_admin_2fa_user_presave(UserInterface $account) {
+  // getOriginal(): Drupal 11.2+; the original property before.
+  $original = $account->isNew() ? NULL : (method_exists($account, 'getOriginal') ? $account->getOriginal() : ($account->original ?? NULL));
+  if (!$original || $original->getEmail() === $account->getEmail() || (int) \Drupal::currentUser()->id() !== (int) $account->id()) {
+    return;
+  }
+  if (\Drupal::service('void_admin_2fa.policy')->isRequired($original) && !\Drupal::service('void_admin_2fa.enrolment')->isActive($account->id())) {
+    $account->setEmail($original->getEmail());
+    \Drupal::messenger()->addError(t('Set up two-factor authentication before changing your e-mail address.'));
+  }
 }
 
 /**
@@ -67,6 +113,7 @@ function void_admin_2fa_form_tfa_entry_form_alter(array &$form, FormStateInterfa
  */
 function void_admin_2fa_form_tfa_base_overview_alter(array &$form, FormStateInterface $form_state) {
   $form['void_admin_2fa_help'] = TfaFormCallbacks::helpLink(-100);
+  TfaFormCallbacks::alterOverview($form, $form_state);
 }
 
 /**
@@ -74,6 +121,15 @@ function void_admin_2fa_form_tfa_base_overview_alter(array &$form, FormStateInte
  */
 function void_admin_2fa_form_tfa_setup_alter(array &$form, FormStateInterface $form_state) {
   $form['void_admin_2fa_help'] = TfaFormCallbacks::helpLink(-100);
+  TfaFormCallbacks::alterRecoveryCodes($form);
+  $form['#submit'][] = [TfaFormCallbacks::class, 'recordSetup'];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for tfa_disable.
+ */
+function void_admin_2fa_form_tfa_disable_alter(array &$form, FormStateInterface $form_state) {
+  $form['#submit'][] = [TfaFormCallbacks::class, 'recordReset'];
 }
 
 /**

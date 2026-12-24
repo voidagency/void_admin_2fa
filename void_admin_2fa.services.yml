@@ -13,17 +13,25 @@ services:
 
   void_admin_2fa.policy:
     class: Drupal\void_admin_2fa\TwoFactorPolicy
-    arguments: ['@user.data', '@key.repository', '@plugin.manager.tfa.validation', '@entity_type.manager', '@datetime.time', '@logger.channel.void_admin_2fa']
+    arguments: ['@user.data', '@key.repository', '@plugin.manager.tfa.validation', '@entity_type.manager', '@logger.channel.void_admin_2fa']
+
+  void_admin_2fa.enrolment:
+    class: Drupal\void_admin_2fa\Enrolment
+    arguments: ['@user.data', '@void_admin_2fa.policy', '@datetime.time', '@request_stack', '@logger.channel.void_admin_2fa']
+
+  void_admin_2fa.sensitive_routes:
+    class: Drupal\void_admin_2fa\SensitiveRoutes
+    arguments: ['@user.permissions']
 
   void_admin_2fa.login_guard:
     class: Drupal\void_admin_2fa\EventSubscriber\LoginGuard
-    arguments: ['@void_admin_2fa.policy', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa']
+    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@date.formatter', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa']
     tags:
       - { name: event_subscriber }
 
   void_admin_2fa.enrollment_subscriber:
     class: Drupal\void_admin_2fa\EventSubscriber\EnrollmentSubscriber
-    arguments: ['@void_admin_2fa.policy', '@current_user', '@messenger']
+    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@void_admin_2fa.sensitive_routes', '@current_user', '@entity_type.manager', '@messenger']
     tags:
       - { name: event_subscriber }
 
@@ -59,3 +67,4 @@ services:
     class: Drupal\void_admin_2fa\Mail\CoreResetMail
     arguments: ['@token', '@config.factory', '@language_manager', '@void_admin_2fa.policy', '@?Drupal\user\OneTimeAuthentication']
   Drupal\void_admin_2fa\Mail\CoreResetMail: '@void_admin_2fa.reset_mail'
+  Drupal\void_admin_2fa\Enrolment: '@void_admin_2fa.enrolment'

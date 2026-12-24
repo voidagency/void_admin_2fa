@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\void_admin_2fa\EventSubscriber;
 
+use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
+use Drupal\void_admin_2fa\Enrolment;
 use Drupal\void_admin_2fa\TwoFactorPolicy;
 use Drupal\void_admin_2fa\TwoFactorSettings;
 use Psr\Log\LoggerInterface;
@@ -42,8 +45,20 @@ class LoginGuard implements EventSubscriberInterface {
    */
   protected bool $refused = FALSE;
 
+  /**
+   * Whether the login comes from a valid recovery link.
+   */
+  protected bool $recoveryLogin = FALSE;
+
+  /**
+   * Reason of the refusal, for the message.
+   */
+  protected string $reason = '';
+
   public function __construct(
     protected TwoFactorPolicy $policy,
+    protected Enrolment $enrolment,
+    protected DateFormatterInterface $dateFormatter,
     protected RouteMatchInterface $routeMatch,
     protected MessengerInterface $messenger,
     protected LoggerInterface $logger,
@@ -54,6 +69,13 @@ class LoginGuard implements EventSubscriberInterface {
    */
   public function markTfaLogin(): void {
     $this->tfaLogin = TRUE;
+  }
+
+  /**
+   * Marks the current login as made by a valid recovery link.
+   */
+  public function markRecoveryLogin(): void {
+    $this->recoveryLogin = TRUE;
   }
 
   /**
@@ -79,15 +101,39 @@ class LoginGuard implements EventSubscriberInterface {
       $this->refuse($account, 'key');
       return;
     }
+    if ($this->recoveryLogin) {
+      return;
+    }
     if (!$this->tfaLogin && !$this->isTfaController() && !in_array($route_name, TwoFactorSettings::trustedLoginRoutes(), TRUE)) {
       $this->refuse($account, (string) $route_name);
       return;
     }
-    // Recorded first: tfa has already counted this login, the first one
-    // since a reset starts a new grace period.
-    $this->policy->recordLogin($account);
-    if ($this->policy->isGraceExpired($account)) {
-      $this->refuse($account, 'grace period over');
+    if ($this->enrolment->isActive($account->id())) {
+      $this->enrolment->recordEnrolment($account);
+      $this->showHistory($account);
+      return;
+    }
+    $refusal = $this->enrolment->loginRefusal($account);
+    if ($refusal) {
+      $this->refuse($account, $refusal);
+      return;
+    }
+    $this->enrolment->recordGraceLogin($account);
+  }
+
+  /**
+   * Shows the owner the date of the enrolment and of the last recovery.
+   */
+  protected function showHistory(UserInterface $account): void {
+    $history = $this->enrolment->history($account->id());
+    if ($history['enrolled']) {
+      $this->messenger->addStatus($this->t('Two-factor authentication set up on @date.', ['@date' => $this->dateFormatter->format($history['enrolled'], 'medium')]));
+    }
+    if ($history['recovery']) {
+      $this->messenger->addStatus($this->t('Last recovery link used on @date. If it was not you, contact @contact.', [
+        '@date' => $this->dateFormatter->format($history['recovery'], 'medium'),
+        '@contact' => TwoFactorSettings::supportContact() ?? $this->t('the administrator of the site'),
+      ]));
     }
   }
 
@@ -111,6 +157,7 @@ class LoginGuard implements EventSubscriberInterface {
       '@reason' => $reason,
     ]);
     $this->refused = TRUE;
+    $this->reason = $reason;
     user_logout();
   }
 
@@ -120,7 +167,9 @@ class LoginGuard implements EventSubscriberInterface {
   public function onRequest(RequestEvent $event): void {
     if ($event->isMainRequest()) {
       $this->tfaLogin = FALSE;
+      $this->recoveryLogin = FALSE;
       $this->refused = FALSE;
+      $this->reason = '';
     }
   }
 
@@ -131,15 +180,25 @@ class LoginGuard implements EventSubscriberInterface {
     if (!$this->refused || !$event->isMainRequest()) {
       return;
     }
-    $message = $this->policy->keyProblem()
-      ? $this->t('Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it.')
-      : $this->t('This account requires two-factor authentication. Log in with the form below.');
+    $message = $this->refusalMessage($this->policy->keyProblem() ? 'key' : $this->reason);
     if ($event->getRequest()->getRequestFormat() !== 'html') {
       $event->setResponse(new JsonResponse(['message' => (string) $message], 403));
       return;
     }
     $this->messenger->addError($message);
     $event->setResponse(new RedirectResponse(Url::fromRoute('tfa.login')->toString()));
+  }
+
+  /**
+   * Message shown for a refusal reason.
+   */
+  public function refusalMessage(string $reason): TranslatableMarkup {
+    return match ($reason) {
+      'key' => $this->t('Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it.'),
+      Enrolment::REFUSED_RESET => $this->t('Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again.'),
+      Enrolment::REFUSED_LOGINS, Enrolment::REFUSED_EXPIRED => $this->t('The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link.'),
+      default => $this->t('This account requires two-factor authentication. Log in with the form below.'),
+    };
   }
 
   /**

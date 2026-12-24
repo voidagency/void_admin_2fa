@@ -13,7 +13,10 @@ use Drupal\Core\Site\Settings;
  * depend on services that read configuration.
  *
  * Keys, all optional:
- * - required_roles: role IDs of the project added to DEFAULT_REQUIRED_ROLES.
+ * - required_roles: role IDs of the project added to the list.
+ * - required_roles_override: replaces DEFAULT_REQUIRED_ROLES (a shipped role
+ *   not used as a back-office role). Empty: the defaults. administrator is
+ *   always subject. anonymous and authenticated have no effect.
  * - exempt_accounts: user names or IDs of service accounts without access
  *   to the back-office (API key of the live edit, imports...). A listed
  *   account that has a back-office access is not exempt: warning in the log
@@ -21,6 +24,9 @@ use Drupal\Core\Site\Settings;
  * - grace_logins: logins allowed before enrolment (default 3, 0 for none).
  * - grace_days: days allowed before enrolment, from the first of these
  *   logins (default 7). Past either limit, the account must enrol.
+ * - confirm_link_hours: lifetime of the confirmation link of an enrolment
+ *   (default 24).
+ * - recovery_link_hours: lifetime of a recovery link (default 24).
  * - trusted_login_routes: route names whose logins skip the login guard
  *   (an SSO that already checks a second factor), decided per project.
  * - key_file: absolute path of a file holding the base64 key, instead of the
@@ -31,7 +37,12 @@ use Drupal\Core\Site\Settings;
 final class TwoFactorSettings {
 
   /**
-   * Back-office roles of the vactory profile.
+   * Back-office roles shipped by the vactory profile.
+   *
+   * Administrator and webmaster: the roles of the back-office teams.
+   * master and super_administrator: roles shipped by vactory_user with the
+   * widest permissions (above administrator on some sites); left out, they
+   * would be the easiest way around the second factor.
    */
   public const DEFAULT_REQUIRED_ROLES = [
     'administrator',
@@ -39,6 +50,16 @@ final class TwoFactorSettings {
     'super_administrator',
     'webmaster',
   ];
+
+  /**
+   * Role always subject to 2FA, whatever the settings.
+   */
+  public const ALWAYS_REQUIRED_ROLE = 'administrator';
+
+  /**
+   * Locked roles: plain authenticated users stay out of scope.
+   */
+  public const LOCKED_ROLES = ['anonymous', 'authenticated'];
 
   /**
    * ID of the key and of the encryption profile shipped by the module.
@@ -88,7 +109,20 @@ final class TwoFactorSettings {
    *   Role IDs.
    */
   public static function requiredRoles(): array {
-    return array_values(array_unique(array_merge(self::DEFAULT_REQUIRED_ROLES, self::stringList('required_roles'))));
+    $base = self::stringList('required_roles_override') ?: self::DEFAULT_REQUIRED_ROLES;
+    $roles = array_merge([self::ALWAYS_REQUIRED_ROLE], $base, self::stringList('required_roles'));
+    return array_values(array_unique(array_diff($roles, self::LOCKED_ROLES)));
+  }
+
+  /**
+   * Locked roles listed in the settings: they have no effect.
+   *
+   * @return string[]
+   *   Role IDs.
+   */
+  public static function ignoredLockedRoles(): array {
+    $listed = array_merge(self::stringList('required_roles_override'), self::stringList('required_roles'));
+    return array_values(array_unique(array_intersect($listed, self::LOCKED_ROLES)));
   }
 
   /**
@@ -123,6 +157,20 @@ final class TwoFactorSettings {
    */
   public static function graceDays(): int {
     return self::positiveInt('grace_days', self::DEFAULT_GRACE_DAYS);
+  }
+
+  /**
+   * Lifetime of the enrolment confirmation link, in seconds.
+   */
+  public static function confirmLinkLifetime(): int {
+    return max(1, self::positiveInt('confirm_link_hours', 24)) * 3600;
+  }
+
+  /**
+   * Lifetime of a recovery link, in seconds.
+   */
+  public static function recoveryLinkLifetime(): int {
+    return max(1, self::positiveInt('recovery_link_hours', 24)) * 3600;
   }
 
   /**

@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\void_admin_2fa;
 
-use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Plugin\PluginManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\key\KeyRepositoryInterface;
 use Drupal\user\UserDataInterface;
-use Drupal\user\UserInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -63,7 +61,6 @@ class TwoFactorPolicy {
     protected KeyRepositoryInterface $keyRepository,
     protected PluginManagerInterface $validationManager,
     protected EntityTypeManagerInterface $entityTypeManager,
-    protected TimeInterface $time,
     protected LoggerInterface $logger,
   ) {}
 
@@ -86,6 +83,40 @@ class TwoFactorPolicy {
     }
     return (int) $account->id() === 1
       || (bool) array_intersect(TwoFactorSettings::requiredRoles(), $account->getRoles(TRUE));
+  }
+
+  /**
+   * Roles of the site that may need 2FA.
+   *
+   * Not subject, but with a restricted or administration permission, or the
+   * administrator flag (status report, for review; none is added).
+   *
+   * @return string[]
+   *   Role labels keyed by role ID.
+   */
+  public function rolesToReview(array $restricted_permissions): array {
+    $sensitive = array_merge($restricted_permissions, self::BACK_OFFICE_PERMISSIONS);
+    $roles = [];
+    foreach ($this->entityTypeManager->getStorage('user_role')->loadMultiple() as $rid => $role) {
+      if (in_array($rid, TwoFactorSettings::LOCKED_ROLES, TRUE) || in_array($rid, TwoFactorSettings::requiredRoles(), TRUE)) {
+        continue;
+      }
+      if ($role->isAdmin() || array_intersect($role->getPermissions(), $sensitive)) {
+        $roles[$rid] = (string) $role->label();
+      }
+    }
+    return $roles;
+  }
+
+  /**
+   * Logs once that locked roles listed in the settings have no effect.
+   */
+  public function warnLockedRoles(): void {
+    $ignored = TwoFactorSettings::ignoredLockedRoles();
+    if ($ignored && empty($this->warned['locked'])) {
+      $this->warned['locked'] = TRUE;
+      $this->logger->warning('Roles @roles listed in $settings[\'void_admin_2fa\'] have no effect: plain authenticated users stay out of two-factor authentication.', ['@roles' => implode(', ', $ignored)]);
+    }
   }
 
   /**
@@ -147,49 +178,11 @@ class TwoFactorPolicy {
   }
 
   /**
-   * Whether the grace period of an account not enrolled is over.
+   * Whether the account has a TOTP application set up in tfa.
    *
-   * Grace starts at the first login without second factor since the last
-   * reset (tfa counts these logins in validation_skipped; a reset deletes
-   * the counter). The number of logins is checked by tfa.
+   * Not enough for an active second factor: see Enrolment::isActive().
    */
-  public function isGraceExpired(UserInterface $account): bool {
-    $days = TwoFactorSettings::graceDays();
-    if (!$days || $this->isEnrolled($account->id()) || $this->skippedLogins($account->id()) < 1) {
-      return FALSE;
-    }
-    $start = $this->userData->get('void_admin_2fa', (int) $account->id(), 'grace_start');
-    return is_numeric($start) && $this->time->getRequestTime() - (int) $start > $days * 86400;
-  }
-
-  /**
-   * Records a login: grace start on the first one, cleared once enrolled.
-   */
-  public function recordLogin(UserInterface $account): void {
-    $uid = (int) $account->id();
-    if ($this->isEnrolled($uid)) {
-      $this->userData->delete('void_admin_2fa', $uid, 'grace_start');
-      return;
-    }
-    $start = $this->userData->get('void_admin_2fa', $uid, 'grace_start');
-    // First grace login since the last reset (tfa has just counted it).
-    if (!is_numeric($start) || $this->skippedLogins($uid) <= 1) {
-      $this->userData->set('void_admin_2fa', $uid, 'grace_start', $this->time->getRequestTime());
-    }
-  }
-
-  /**
-   * Logins without second factor counted by tfa since the last reset.
-   */
-  protected function skippedLogins(int|string $uid): int {
-    $settings = $this->userData->get('tfa', (int) $uid, 'tfa_user_settings');
-    return is_array($settings) ? (int) ($settings['validation_skipped'] ?? 0) : 0;
-  }
-
-  /**
-   * Whether the account has set up its TOTP application.
-   */
-  public function isEnrolled(int|string $uid): bool {
+  public function isTfaEnrolled(int|string $uid): bool {
     $settings = $this->userData->get('tfa', (int) $uid, 'tfa_user_settings');
     if (!is_array($settings) || empty($settings['status']) || empty($settings['data']['plugins']['tfa_totp'])) {
       return FALSE;

@@ -11,5 +11,8 @@
         "drupal/key": "^1.23",
         "drupal/encrypt": "^3.4",
         "drupal/real_aes": "^2.8"
+    },
+    "suggest": {
+        "drush/drush": "Drush 12.5+ or 13: drush void-admin-2fa:recovery-link"
     }
 }

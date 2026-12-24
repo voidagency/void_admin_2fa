@@ -30,6 +30,9 @@ class ConfigEnforcementSubscriber implements EventSubscriberInterface {
    */
   public static function enforcedValues(): array {
     return [
+      // Kept empty: the config override gives the full list, so a role
+      // removed by required_roles_override is really removed.
+      'required_roles' => [],
       'login_plugins' => [],
       'send_plugins' => [],
       'allowed_validation_plugins' => TwoFactorSettings::VALIDATION_PLUGINS,

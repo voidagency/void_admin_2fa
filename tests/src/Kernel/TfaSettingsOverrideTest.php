@@ -29,7 +29,7 @@ class TfaSettingsOverrideTest extends TwoFactorKernelTestBase {
    * Effective values, whatever is stored.
    */
   public function testEffectiveValues(): void {
-    $config = $this->config('tfa.settings');
+    $config = $this->effectiveTfaSettings();
     $this->assertTrue($config->get('enabled'));
     $this->assertSame('tfa_totp', $config->get('default_validation_plugin'));
     $this->assertSame(['tfa_totp' => 'tfa_totp', 'tfa_recovery_code' => 'tfa_recovery_code'], $config->get('allowed_validation_plugins'));
@@ -90,7 +90,7 @@ class TfaSettingsOverrideTest extends TwoFactorKernelTestBase {
     // The form did save (login plugins stored, then corrected), "enabled"
     // stayed checked: tfa did not delete the second factor of every account.
     $this->assertTrue((bool) $this->container->get('config.factory')->getEditable('tfa.settings')->get('enabled'));
-    $this->assertTrue($this->container->get('void_admin_2fa.policy')->isEnrolled($this->admin->id()));
+    $this->assertTrue($this->container->get('void_admin_2fa.policy')->isTfaEnrolled($this->admin->id()));
     $config = $this->container->get('config.factory')->get('tfa.settings');
     $this->assertTrue($config->get('enabled'));
     $this->assertContains('administrator', $config->get('required_roles'));

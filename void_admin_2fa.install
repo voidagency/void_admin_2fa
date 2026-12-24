@@ -6,6 +6,7 @@
  */
 
 use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+use Drupal\Core\Site\Settings;
 use Drupal\user\Entity\Role;
 use Drupal\void_admin_2fa\Config\TfaSettingsOverride;
 use Drupal\void_admin_2fa\EventSubscriber\ConfigEnforcementSubscriber;
@@ -18,9 +19,9 @@ function void_admin_2fa_install($is_syncing) {
   // After tfa and vactory_decoupled: form alters and mail alters.
   module_set_weight('void_admin_2fa', 10);
 
-  // Stored values equal to the imposed ones: the settings form shows them.
+  // Stored values: the imposed ones, lists as the enforcement keeps them.
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
-  foreach (TfaSettingsOverride::tfaSettings() + ConfigEnforcementSubscriber::enforcedValues() as $key => $value) {
+  foreach (ConfigEnforcementSubscriber::enforcedValues() + TfaSettingsOverride::tfaSettings() as $key => $value) {
     $config->set($key, $value);
   }
   $config->set('help_text', 'Aide : /securite/double-authentification. Appareil perdu : code de secours, ou contactez un administrateur.');
@@ -40,5 +41,33 @@ function void_admin_2fa_install($is_syncing) {
  */
 #[LegacyRequirementsHook]
 function void_admin_2fa_requirements($phase) {
-  return in_array($phase, ['install', 'runtime'], TRUE) ? Requirements::build($phase) : [];
+  if ($phase === 'runtime') {
+    return Requirements::build($phase);
+  }
+  // Install phase: the classes of the module are not loadable yet.
+  return $phase === 'install' ? _void_admin_2fa_install_requirements() : [];
+}
+
+/**
+ * Install requirements: a warning when the key is missing.
+ *
+ * Self-contained (no class of the module), also used by
+ * VoidAdmin2faRequirements on Drupal 11.3+.
+ */
+function _void_admin_2fa_install_requirements(): array {
+  $settings = Settings::get('void_admin_2fa', []);
+  $file = is_array($settings) && !empty($settings['key_file']) && is_string($settings['key_file']) ? $settings['key_file'] : NULL;
+  $value = $file ? (is_readable($file) ? file_get_contents($file) : FALSE) : getenv('TFA_ENCRYPTION_KEY');
+  $valid = is_string($value) && strlen((string) base64_decode(trim($value), TRUE)) === 32;
+  if ($valid) {
+    return [];
+  }
+  return [
+    'void_admin_2fa_key' => [
+      'title' => t('Two-factor authentication key'),
+      'value' => t('Missing or invalid'),
+      'description' => t('No valid key: administration accounts will not be able to log in. Generate a key with <code>openssl rand -base64 32</code> and set it in the <code>TFA_ENCRYPTION_KEY</code> environment variable (see the README of the module).'),
+      'severity' => 1,
+    ],
+  ];
 }

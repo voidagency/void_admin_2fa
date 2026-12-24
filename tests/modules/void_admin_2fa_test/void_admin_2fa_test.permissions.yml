@@ -1,0 +1,5 @@
+void admin 2fa test everyday:
+  title: 'Everyday work (test)'
+void admin 2fa test restricted:
+  title: 'Restricted work (test)'
+  restrict access: TRUE

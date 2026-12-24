@@ -37,3 +37,19 @@ vactory_decoupled.one_time_token:
     # Open, as the route it stands for.
     _access: 'TRUE'
     _format: 'json'
+
+# Everyday work: open during the grace.
+void_admin_2fa_test.everyday:
+  path: '/void-admin-2fa-test/everyday'
+  defaults:
+    _controller: '\Drupal\void_admin_2fa_test\Controller\TestController::whoami'
+  requirements:
+    _permission: 'void admin 2fa test everyday'
+
+# A permission with "restrict access: TRUE": refused during the grace.
+void_admin_2fa_test.restricted:
+  path: '/void-admin-2fa-test/restricted'
+  defaults:
+    _controller: '\Drupal\void_admin_2fa_test\Controller\TestController::whoami'
+  requirements:
+    _permission: 'void admin 2fa test everyday+void admin 2fa test restricted'

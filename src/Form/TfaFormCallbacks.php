@@ -57,16 +57,105 @@ final class TfaFormCallbacks {
     if (!$policy->isRequired($account)) {
       return;
     }
+    /** @var \Drupal\void_admin_2fa\EventSubscriber\LoginGuard $guard */
+    $guard = \Drupal::service('void_admin_2fa.login_guard');
     if ($policy->keyProblem()) {
-      $form_state->setErrorByName('', t('Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it.'));
+      $form_state->setErrorByName('', $guard->refusalMessage('key'));
       return;
     }
-    if ($policy->isGraceExpired($account)) {
-      $form_state->setErrorByName('', t('The time allowed to set up two-factor authentication is over. Ask an administrator to reset your access.'));
+    if (!$policy->isTfaEnrolled($account->id())) {
+      // Grace of the first enrolment, none after a reset.
+      $refusal = \Drupal::service('void_admin_2fa.enrolment')->loginRefusal($account);
+      if ($refusal) {
+        $form_state->setErrorByName('', $guard->refusalMessage($refusal));
+      }
       return;
     }
-    if ($policy->isEnrolled($account->id()) && !$policy->canReadSecret($account->id())) {
+    if (!$policy->canReadSecret($account->id())) {
       $form_state->setErrorByName('', t('Two-factor authentication is not available: the encryption key has changed since your application was set up. Contact the technical team.'));
+    }
+  }
+
+  /**
+   * Recovery codes shown by tfa: notice above, checkbox before saving.
+   */
+  public static function alterRecoveryCodes(array &$form): void {
+    if (!isset($form['recovery_codes_output'])) {
+      return;
+    }
+    $form['void_admin_2fa_codes_notice'] = [
+      '#type' => 'container',
+      '#weight' => -50,
+      '#attributes' => ['class' => ['messages', 'messages--warning', 'void-admin-2fa-codes-notice']],
+      'text' => ['#markup' => t('Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again.')],
+    ];
+    $form['recovery_codes_output']['#weight'] = -40;
+    // New codes (save button): saving them must be confirmed.
+    if (isset($form['actions']['save'])) {
+      $form['void_admin_2fa_codes_saved'] = [
+        '#type' => 'checkbox',
+        '#title' => t('I have saved my recovery codes'),
+        '#required' => TRUE,
+        '#weight' => 90,
+      ];
+      $form['actions']['#weight'] = 100;
+    }
+  }
+
+  /**
+   * Account page of tfa: recovery codes left, link to new ones.
+   */
+  public static function alterOverview(array &$form, FormStateInterface $form_state): void {
+    $account = $form_state->getBuildInfo()['args'][0] ?? NULL;
+    if (!$account instanceof UserInterface || !\Drupal::service('void_admin_2fa.policy')->isTfaEnrolled($account->id())) {
+      return;
+    }
+    $codes = \Drupal::service('user.data')->get('tfa', (int) $account->id(), 'tfa_recovery_code');
+    $count = is_array($codes) ? count($codes) : 0;
+    $text = match (TRUE) {
+      $count === 0 => t('You have no recovery code left. Generate new ones now: without them, if you lose your phone, only an administrator can give you access again.'),
+      $count === 1 => t('Only one recovery code left. Generate new ones now.'),
+      default => t('@count recovery codes left.', ['@count' => $count]),
+    };
+    $form['void_admin_2fa_codes'] = [
+      '#type' => 'container',
+      '#weight' => -90,
+      '#attributes' => [
+        'class' => [
+          'messages',
+          $count <= 1 ? 'messages--warning' : 'messages--status',
+          'void-admin-2fa-codes-left',
+        ],
+      ],
+      'text' => ['#markup' => '<p>' . $text . '</p>'],
+      'link' => Link::fromTextAndUrl(
+        t('Generate new recovery codes (the current ones will stop working)'),
+        Url::fromRoute('tfa.plugin.reset', [
+          'user' => $account->id(),
+          'method' => 'tfa_recovery_code',
+          'reset' => 1,
+        ]),
+      )->toRenderable(),
+    ];
+  }
+
+  /**
+   * Records the enrolment once the TOTP setup is saved.
+   */
+  public static function recordSetup(array &$form, FormStateInterface $form_state): void {
+    $account = $form_state->getValue('account');
+    if ($account instanceof UserInterface) {
+      \Drupal::service('void_admin_2fa.enrolment')->recordEnrolment($account, \Drupal::currentUser());
+    }
+  }
+
+  /**
+   * Logs a reset made with the tfa disable form.
+   */
+  public static function recordReset(array &$form, FormStateInterface $form_state): void {
+    $account = $form_state->getStorage()['account'] ?? NULL;
+    if ($account instanceof UserInterface) {
+      \Drupal::service('void_admin_2fa.enrolment')->recordReset($account, \Drupal::currentUser());
     }
   }
 

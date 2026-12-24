@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\void_admin_2fa\EventSubscriber;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
+use Drupal\user\UserInterface;
+use Drupal\void_admin_2fa\Enrolment;
+use Drupal\void_admin_2fa\SensitiveRoutes;
 use Drupal\void_admin_2fa\TwoFactorPolicy;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -17,23 +21,26 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Sends a 2FA account without TOTP application to the enrolment page.
+ * Limits a 2FA account whose second factor is not active.
  *
- * Tfa only counts logins without a second factor (validation_skip); here the
- * session opened by such a login can do nothing but enrol, log out or read
- * the help page.
+ * - First enrolment, grace running: everyday work stays open, sensitive
+ *   routes (SensitiveRoutes) answer 403.
+ * - Grace over, session of a recovery link, or account reset after an
+ *   enrolment: enrolment only (plus help and logout); other pages redirect
+ *   to the enrolment page.
  */
 class EnrollmentSubscriber implements EventSubscriberInterface {
 
   use StringTranslationTrait;
 
   /**
-   * Routes left open to an account that has not enrolled yet.
+   * Routes always open to an account without active second factor.
    */
   public const ALLOWED_ROUTES = [
     'user.logout',
     'user.logout.confirm',
     'void_admin_2fa.help',
+    'void_admin_2fa.recovery',
     'system.css_asset',
     'system.js_asset',
     'system.403',
@@ -47,12 +54,15 @@ class EnrollmentSubscriber implements EventSubscriberInterface {
 
   public function __construct(
     protected TwoFactorPolicy $policy,
+    protected Enrolment $enrolment,
+    protected SensitiveRoutes $sensitiveRoutes,
     protected AccountInterface $currentUser,
+    protected EntityTypeManagerInterface $entityTypeManager,
     protected MessengerInterface $messenger,
   ) {}
 
   /**
-   * Redirects the request of an account that must enrol.
+   * Checks the request of an account without active second factor.
    */
   public function onRequest(RequestEvent $event): void {
     if (!$event->isMainRequest() || $this->currentUser->isAnonymous()) {
@@ -60,24 +70,55 @@ class EnrollmentSubscriber implements EventSubscriberInterface {
     }
     $request = $event->getRequest();
     $route_name = (string) $request->attributes->get('_route');
-    if ($route_name === '' || $this->isAllowed($route_name, $request)) {
-      return;
-    }
     $uid = (int) $this->currentUser->id();
-    if (!$this->policy->isRequired($this->currentUser) || $this->policy->isEnrolled($uid)) {
+    if ($route_name === '' || $this->isAllowed($route_name, $request) || !$this->policy->isRequired($this->currentUser)) {
       return;
     }
-    $message = $this->t('Your account requires two-factor authentication. Set up an authenticator application to continue.');
-    if ($request->getRequestFormat() !== 'html' || $request->isXmlHttpRequest()) {
-      throw new AccessDeniedHttpException((string) $message);
+    $account = $this->entityTypeManager->getStorage('user')->load($uid);
+    if ($this->enrolment->isActive($uid)) {
+      if ($account instanceof UserInterface) {
+        $this->enrolment->recordEnrolment($account);
+      }
+      return;
     }
-    $this->messenger->addWarning($message);
-    $url = Url::fromRoute('tfa.overview', ['user' => $uid])->toString();
-    $event->setResponse(new RedirectResponse($url));
+    if ($account instanceof UserInterface) {
+      $this->enrolment->detectReset($account);
+    }
+    if ($this->isEnrolmentOnly($uid)) {
+      $this->sendToEnrolment($event, $uid);
+      return;
+    }
+    $route = $request->attributes->get('_route_object');
+    if ($route && $this->sensitiveRoutes->isSensitive($route_name, $route)) {
+      $this->messenger->addError($this->t('This page needs an active two-factor authentication. Set up your authenticator application first.'));
+      throw new AccessDeniedHttpException('Two-factor authentication not active yet.');
+    }
   }
 
   /**
-   * Whether the route stays open before enrolment.
+   * Whether the session may only enrol.
+   */
+  protected function isEnrolmentOnly(int $uid): bool {
+    return $this->enrolment->hasEnrolledBefore($uid)
+      || $this->enrolment->isRecoverySession($uid)
+      || $this->enrolment->isGraceExpired($uid);
+  }
+
+  /**
+   * Redirects to the enrolment page (403 for JSON and AJAX).
+   */
+  protected function sendToEnrolment(RequestEvent $event, int $uid): void {
+    $message = $this->t('Your account requires two-factor authentication. Set up an authenticator application to continue.');
+    $request = $event->getRequest();
+    if ($request->getRequestFormat() !== 'html' || $request->isXmlHttpRequest()) {
+      throw new AccessDeniedHttpException('Two-factor authentication required.');
+    }
+    $this->messenger->addWarning($message);
+    $event->setResponse(new RedirectResponse(Url::fromRoute('tfa.overview', ['user' => $uid])->toString()));
+  }
+
+  /**
+   * Whether the route stays open before an active second factor.
    */
   protected function isAllowed(string $route_name, Request $request): bool {
     if (str_starts_with($route_name, 'tfa.')) {

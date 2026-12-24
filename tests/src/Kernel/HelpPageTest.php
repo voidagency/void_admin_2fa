@@ -73,9 +73,9 @@ class HelpPageTest extends TwoFactorKernelTestBase {
    */
   public function testLanguages(): void {
     $expected = [
-      '' => ['lang="en" dir="ltr"', 'Install an authenticator application'],
-      '/fr' => ['lang="fr" dir="ltr"', "Installez une application d'authentification"],
-      '/ar' => ['lang="ar" dir="rtl"', 'ثبّت تطبيق مصادقة'],
+      '' => ['lang="en" dir="ltr"', 'Any TOTP-compatible application works'],
+      '/fr' => ['lang="fr" dir="ltr"', 'Toute application compatible TOTP fonctionne'],
+      '/ar' => ['lang="ar" dir="rtl"', 'يعمل أي تطبيق متوافق مع TOTP'],
     ];
     foreach ($expected as $prefix => [$html, $text]) {
       $response = $this->request('GET', $prefix . '/securite/double-authentification');
@@ -83,8 +83,14 @@ class HelpPageTest extends TwoFactorKernelTestBase {
       $this->assertSame(200, $response->getStatusCode(), $prefix);
       $this->assertStringContainsString($html, $content, $prefix);
       $this->assertStringContainsString($text, $content, $prefix);
-      $this->assertStringContainsString('https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2', $content);
-      $this->assertStringContainsString('https://apps.apple.com/app/microsoft-authenticator/id983156458', $content);
+      foreach ([
+        'https://play.google.com/store/apps/details?id=com.azure.authenticator',
+        'https://apps.apple.com/app/microsoft-authenticator/id983156458',
+        'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2',
+        'https://apps.apple.com/app/google-authenticator/id388497605',
+      ] as $store) {
+        $this->assertStringContainsString('<a href="' . $store . '" rel="noopener noreferrer" target="_blank">', $content);
+      }
     }
   }
 

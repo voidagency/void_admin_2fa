@@ -45,7 +45,27 @@ final class Requirements {
         ]),
         'severity' => self::severity('info'),
       ];
-      $wrong = \Drupal::service('void_admin_2fa.policy')->wronglyExemptAccounts();
+      $policy = \Drupal::service('void_admin_2fa.policy');
+      $policy->warnLockedRoles();
+      $ignored = TwoFactorSettings::ignoredLockedRoles();
+      if ($ignored) {
+        $requirements['void_admin_2fa_locked_roles'] = [
+          'title' => new TranslatableMarkup('Two-factor authentication: ignored roles'),
+          'value' => implode(', ', $ignored),
+          'description' => new TranslatableMarkup('These roles are listed in the settings but have no effect: plain authenticated users stay out of two-factor authentication.'),
+          'severity' => self::severity('warning'),
+        ];
+      }
+      $review = $policy->rolesToReview(\Drupal::service('void_admin_2fa.sensitive_routes')->restrictedPermissions());
+      if ($review) {
+        $requirements['void_admin_2fa_review_roles'] = [
+          'title' => new TranslatableMarkup('Two-factor authentication: roles to review'),
+          'value' => implode(', ', array_keys($review)),
+          'description' => new TranslatableMarkup('Not subject to two-factor authentication, but with a restricted or administration permission. Add them to required_roles if they are back-office roles.'),
+          'severity' => self::severity('info'),
+        ];
+      }
+      $wrong = $policy->wronglyExemptAccounts();
       if ($wrong) {
         $requirements['void_admin_2fa_exempt'] = [
           'title' => new TranslatableMarkup('Two-factor authentication exemptions'),
