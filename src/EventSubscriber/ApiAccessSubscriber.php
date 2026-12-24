@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\void_admin_2fa\EventSubscriber;
+
+use Drupal\Core\Authentication\AuthenticationCollectorInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\user\UserInterface;
+use Drupal\void_admin_2fa\TwoFactorPolicy;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\KernelEvents;
+
+/**
+ * Keeps 2FA accounts away from the logins that have no second factor.
+ *
+ * - API key header (vactory_api_key_auth) and bearer tokens of external
+ *   providers (X-Auth-Provider: keycloak, facebook, google) do not
+ *   authenticate a 2FA account.
+ * - /oauth/one-time-token (vactory_decoupled) gives no token to a 2FA
+ *   account.
+ * - /user/password?_format=json sends no reset mail to a 2FA account: same
+ *   empty 200 response as core, so the account status does not leak.
+ *
+ * Accounts with an exempt role (technical accounts) are left alone.
+ */
+class ApiAccessSubscriber implements EventSubscriberInterface {
+
+  /**
+   * External identity providers of the vactory_decoupled bearer.
+   */
+  public const EXTERNAL_PROVIDERS = ['keycloak', 'facebook', 'google'];
+
+  public function __construct(
+    protected TwoFactorPolicy $policy,
+    protected AccountInterface $currentUser,
+    protected AuthenticationCollectorInterface $authCollector,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected LoggerInterface $logger,
+  ) {}
+
+  /**
+   * Checks the request once routed.
+   */
+  public function onRequest(RequestEvent $event): void {
+    if (!$event->isMainRequest()) {
+      return;
+    }
+    $request = $event->getRequest();
+    $route_name = (string) $request->attributes->get('_route');
+    if ($route_name === 'user.pass.http') {
+      $this->checkPasswordReset($event);
+      return;
+    }
+    if ($route_name === 'vactory_decoupled.one_time_token') {
+      $this->checkOneTimeToken($event);
+      return;
+    }
+    $this->checkAuthentication($request);
+  }
+
+  /**
+   * Refuses an API key or external bearer that authenticated a 2FA account.
+   */
+  protected function checkAuthentication(Request $request): void {
+    if ($this->currentUser->isAnonymous() || !$this->policy->isRequired($this->currentUser)) {
+      return;
+    }
+    $provider = $this->providerId($request);
+    $external = strtolower((string) $request->headers->get('X-Auth-Provider'));
+    if ($provider === 'api_key_auth' || ($provider === 'oauth2' && in_array($external, self::EXTERNAL_PROVIDERS, TRUE))) {
+      $this->logger->warning('Request of @name refused: @provider does not authenticate an account that requires two-factor authentication.', [
+        '@name' => $this->currentUser->getAccountName(),
+        '@provider' => $provider === 'oauth2' ? $external : $provider,
+      ]);
+      throw new AccessDeniedHttpException('This account requires two-factor authentication.');
+    }
+  }
+
+  /**
+   * Returns the authentication provider that handled the request.
+   *
+   * Same rule as the authentication manager: the first provider that
+   * applies.
+   */
+  protected function providerId(Request $request): ?string {
+    foreach ($this->authCollector->getSortedProviders() as $provider_id => $provider) {
+      if ($provider->applies($request)) {
+        return (string) $provider_id;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Gives no one-time token to a 2FA account.
+   */
+  protected function checkOneTimeToken(RequestEvent $event): void {
+    $body = $this->body($event->getRequest());
+    $uid = $body['uid'] ?? NULL;
+    if (!is_scalar($uid) || !ctype_digit((string) $uid)) {
+      return;
+    }
+    $account = $this->entityTypeManager->getStorage('user')->load((int) $uid);
+    if ($account instanceof UserInterface && $this->policy->isRequired($account)) {
+      $this->logger->warning('One-time token refused to @name: two-factor authentication is required.', ['@name' => $account->getAccountName()]);
+      $event->setResponse(new JsonResponse([
+        'error' => 'access_denied',
+        'error_description' => 'This account requires two-factor authentication: log in on the administration site.',
+        'message' => 'This account requires two-factor authentication: log in on the administration site.',
+      ], 403));
+    }
+  }
+
+  /**
+   * Sends no password reset mail to a 2FA account through the JSON route.
+   */
+  protected function checkPasswordReset(RequestEvent $event): void {
+    $body = $this->body($event->getRequest());
+    $account = NULL;
+    foreach (['name', 'mail'] as $property) {
+      if (isset($body[$property]) && is_string($body[$property])) {
+        $accounts = $this->entityTypeManager->getStorage('user')->loadByProperties([$property => trim($body[$property])]);
+        $account = reset($accounts) ?: NULL;
+        break;
+      }
+    }
+    if ($account instanceof UserInterface && $this->policy->isRequired($account)) {
+      $this->logger->notice('Password reset by the JSON route refused to @name: two-factor authentication is required; use the password form of the administration site.', ['@name' => $account->getAccountName()]);
+      $event->setResponse(new Response());
+    }
+  }
+
+  /**
+   * Returns the decoded body: form fields or JSON.
+   */
+  protected function body(Request $request): array {
+    if ($request->request->count()) {
+      return $request->request->all();
+    }
+    $decoded = json_decode((string) $request->getContent(), TRUE);
+    return is_array($decoded) ? $decoded : [];
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function getSubscribedEvents(): array {
+    // Routed (32) and authenticated (300), before EnrollmentSubscriber.
+    return [KernelEvents::REQUEST => ['onRequest', 30]];
+  }
+
+}

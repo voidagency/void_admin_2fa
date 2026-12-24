@@ -1,0 +1,10 @@
+void_admin_2fa.help:
+  path: '/securite/double-authentification'
+  defaults:
+    _controller: '\Drupal\void_admin_2fa\Controller\HelpController::page'
+    _title_callback: '\Drupal\void_admin_2fa\Controller\HelpController::title'
+  requirements:
+    # Public: read before the first login, and by anyone who lost the phone.
+    _access: 'TRUE'
+  options:
+    _maintenance_access: TRUE

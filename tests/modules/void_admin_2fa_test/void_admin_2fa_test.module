@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Test hooks of void_admin_2fa.
+ */
+
+use Drupal\Core\Site\Settings;
+
+/**
+ * Implements hook_mail_alter().
+ *
+ * Does what vactory_decoupled does with BASE_FRONTEND_URL: the reset link
+ * points to the front.
+ */
+function void_admin_2fa_test_mail_alter(&$message) {
+  $front = Settings::get('BASE_FRONTEND_URL');
+  if ($front && $message['id'] === 'user_password_reset') {
+    $message['body'] = [$front . '/fr/account/reset-password?uid=' . $message['params']['account']->id()];
+  }
+}

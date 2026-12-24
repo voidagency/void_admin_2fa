@@ -1,0 +1,61 @@
+services:
+  _defaults:
+    autoconfigure: false
+
+  logger.channel.void_admin_2fa:
+    parent: logger.channel_base
+    arguments: ['void_admin_2fa']
+
+  void_admin_2fa.config_override:
+    class: Drupal\void_admin_2fa\Config\TfaSettingsOverride
+    tags:
+      - { name: config.factory.override, priority: 1000 }
+
+  void_admin_2fa.policy:
+    class: Drupal\void_admin_2fa\TwoFactorPolicy
+    arguments: ['@user.data', '@key.repository', '@plugin.manager.tfa.validation', '@entity_type.manager', '@datetime.time', '@logger.channel.void_admin_2fa']
+
+  void_admin_2fa.login_guard:
+    class: Drupal\void_admin_2fa\EventSubscriber\LoginGuard
+    arguments: ['@void_admin_2fa.policy', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa']
+    tags:
+      - { name: event_subscriber }
+
+  void_admin_2fa.enrollment_subscriber:
+    class: Drupal\void_admin_2fa\EventSubscriber\EnrollmentSubscriber
+    arguments: ['@void_admin_2fa.policy', '@current_user', '@messenger']
+    tags:
+      - { name: event_subscriber }
+
+  void_admin_2fa.api_access_subscriber:
+    class: Drupal\void_admin_2fa\EventSubscriber\ApiAccessSubscriber
+    arguments: ['@void_admin_2fa.policy', '@current_user', '@authentication_collector', '@entity_type.manager', '@logger.channel.void_admin_2fa']
+    tags:
+      - { name: event_subscriber }
+
+  void_admin_2fa.config_enforcement:
+    class: Drupal\void_admin_2fa\EventSubscriber\ConfigEnforcementSubscriber
+    arguments: ['@config.factory', '@logger.channel.void_admin_2fa']
+    tags:
+      - { name: event_subscriber }
+
+  void_admin_2fa.route_subscriber:
+    class: Drupal\void_admin_2fa\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  void_admin_2fa.access.not_own_account:
+    class: Drupal\void_admin_2fa\Access\NotOwnAccountAccessCheck
+    tags:
+      - { name: access_check, applies_to: _void_admin_2fa_not_own_account }
+
+  void_admin_2fa.theme_negotiator:
+    class: Drupal\void_admin_2fa\Theme\AdminThemeNegotiator
+    arguments: ['@config.factory']
+    tags:
+      - { name: theme_negotiator, priority: 1000 }
+
+  void_admin_2fa.reset_mail:
+    class: Drupal\void_admin_2fa\Mail\CoreResetMail
+    arguments: ['@token', '@config.factory', '@language_manager', '@void_admin_2fa.policy', '@?Drupal\user\OneTimeAuthentication']
+  Drupal\void_admin_2fa\Mail\CoreResetMail: '@void_admin_2fa.reset_mail'

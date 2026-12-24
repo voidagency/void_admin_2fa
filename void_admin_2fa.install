@@ -1,0 +1,44 @@
+<?php
+
+/**
+ * @file
+ * Install, update and requirements of void_admin_2fa.
+ */
+
+use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
+use Drupal\user\Entity\Role;
+use Drupal\void_admin_2fa\Config\TfaSettingsOverride;
+use Drupal\void_admin_2fa\EventSubscriber\ConfigEnforcementSubscriber;
+use Drupal\void_admin_2fa\Requirements;
+
+/**
+ * Implements hook_install().
+ */
+function void_admin_2fa_install($is_syncing) {
+  // After tfa and vactory_decoupled: form alters and mail alters.
+  module_set_weight('void_admin_2fa', 10);
+
+  // Stored values equal to the imposed ones: the settings form shows them.
+  $config = \Drupal::configFactory()->getEditable('tfa.settings');
+  foreach (TfaSettingsOverride::tfaSettings() + ConfigEnforcementSubscriber::enforcedValues() as $key => $value) {
+    $config->set($key, $value);
+  }
+  $config->set('help_text', 'Aide : /securite/double-authentification. Appareil perdu : code de secours, ou contactez un administrateur.');
+  $config->save();
+
+  // Removes the forbidden permissions, grants "setup own tfa".
+  foreach (Role::loadMultiple() as $role) {
+    $role->save();
+  }
+}
+
+/**
+ * Implements hook_requirements().
+ *
+ * Drupal 10; Drupal 11.3+ uses RequirementsHooks and
+ * VoidAdmin2faRequirements.
+ */
+#[LegacyRequirementsHook]
+function void_admin_2fa_requirements($phase) {
+  return in_array($phase, ['install', 'runtime'], TRUE) ? Requirements::build($phase) : [];
+}

@@ -1,0 +1,13 @@
+name: 'Void admin 2FA'
+type: module
+description: 'Double authentification (TOTP) obligatoire pour les rôles du back-office, posée par projet au-dessus de tfa.'
+package: Void
+core_version_requirement: ^10.3 || ^11.2
+php: 8.1
+dependencies:
+  - tfa:tfa
+  - key:key
+  - encrypt:encrypt
+  - real_aes:real_aes
+'interface translation project': void_admin_2fa
+'interface translation server pattern': modules/contrib/void_admin_2fa/translations/%language.po

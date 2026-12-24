@@ -1,0 +1,5 @@
+name: 'Void admin 2FA test'
+type: module
+description: 'Test routes of void_admin_2fa: core login form on another path, API key route, one-time token route.'
+package: Testing
+core_version_requirement: ^10.3 || ^11

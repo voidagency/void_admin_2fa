@@ -1,0 +1,12 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - key.key.void_admin_2fa
+  module:
+    - real_aes
+id: void_admin_2fa
+label: 'Void admin 2FA (TOTP)'
+encryption_method: real_aes
+encryption_method_configuration: {  }
+encryption_key: void_admin_2fa

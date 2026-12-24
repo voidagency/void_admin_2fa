@@ -1,0 +1,121 @@
+<?php
+
+/**
+ * @file
+ * Mandatory two-factor authentication for the back-office roles.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
+use Drupal\user\RoleInterface;
+use Drupal\user\UserInterface;
+use Drupal\void_admin_2fa\Form\TfaFormCallbacks;
+use Drupal\void_admin_2fa\TwoFactorSettings;
+
+/**
+ * Implements hook_help().
+ */
+function void_admin_2fa_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.void_admin_2fa') {
+    return '<p>' . t('Mandatory two-factor authentication for the back-office roles. See the <a href=":url">help page for users</a>.', [
+      ':url' => Url::fromRoute('void_admin_2fa.help')->toString(),
+    ]) . '</p>';
+  }
+  return NULL;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function void_admin_2fa_theme() {
+  return [
+    'void_admin_2fa_help' => [
+      'variables' => [
+        'apps' => [],
+        'setup_url' => NULL,
+        'contact' => NULL,
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_user_login().
+ */
+function void_admin_2fa_user_login(UserInterface $account) {
+  \Drupal::service('void_admin_2fa.login_guard')->onUserLogin($account);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ */
+function void_admin_2fa_form_user_login_form_alter(array &$form, FormStateInterface $form_state) {
+  TfaFormCallbacks::alterLoginForm($form, $form_state);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for tfa_entry_form.
+ */
+function void_admin_2fa_form_tfa_entry_form_alter(array &$form, FormStateInterface $form_state) {
+  TfaFormCallbacks::alterLoginForm($form, $form_state);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for tfa_base_overview.
+ */
+function void_admin_2fa_form_tfa_base_overview_alter(array &$form, FormStateInterface $form_state) {
+  $form['void_admin_2fa_help'] = TfaFormCallbacks::helpLink(-100);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for tfa_setup.
+ */
+function void_admin_2fa_form_tfa_setup_alter(array &$form, FormStateInterface $form_state) {
+  $form['void_admin_2fa_help'] = TfaFormCallbacks::helpLink(-100);
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for tfa_settings_form.
+ */
+function void_admin_2fa_form_tfa_settings_form_alter(array &$form, FormStateInterface $form_state) {
+  TfaFormCallbacks::alterSettingsForm($form, $form_state);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for user_role.
+ *
+ * Nobody may change the tfa settings or turn off their own second factor;
+ * the required roles may set it up.
+ */
+function void_admin_2fa_user_role_presave(RoleInterface $role) {
+  foreach (TwoFactorSettings::FORBIDDEN_PERMISSIONS as $permission) {
+    if ($role->hasPermission($permission)) {
+      $role->revokePermission($permission);
+    }
+  }
+  if (in_array($role->id(), TwoFactorSettings::requiredRoles(), TRUE) && !$role->hasPermission('setup own tfa')) {
+    $role->grantPermission('setup own tfa');
+  }
+}
+
+/**
+ * Implements hook_mail_alter().
+ *
+ * Drupal 10, ordered by module weight; Drupal 11.2+ uses MailHooks.
+ */
+#[LegacyHook]
+function void_admin_2fa_mail_alter(&$message) {
+  \Drupal::service('void_admin_2fa.reset_mail')->alterMessage($message);
+}
+
+/**
+ * Implements hook_mailer_build().
+ *
+ * Drupal 10, ordered by module weight; Drupal 11.2+ uses MailHooks.
+ */
+#[LegacyHook]
+function void_admin_2fa_mailer_build($email) {
+  \Drupal::service('void_admin_2fa.reset_mail')->alterEmail($email);
+}
