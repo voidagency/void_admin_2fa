@@ -30,10 +30,11 @@ site à l'autre se règle dans `settings.php`.
 1. **Composer** (dépôt du projet), version exacte, jamais une branche :
 
    ```sh
-   # Tant que le paquet n'est pas sur Packagist :
-   composer config repositories.void_admin_2fa vcs https://github.com/voidagency/void_admin_2fa
    composer require voidagency/void_admin_2fa:1.0.0-beta1
    ```
+
+   Le paquet est publié sur Packagist : aucun dépôt à déclarer dans
+   `repositories`.
 
    tfa, key, encrypt et real_aes viennent avec. Le module s'installe dans
    `modules/contrib/void_admin_2fa` (chemin attendu par ses traductions fr/ar).
