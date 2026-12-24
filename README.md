@@ -193,6 +193,18 @@ de récupération.
 
 ## Tests
 
-Kernel et Unit dans `tests/` (groupe `void_admin_2fa`). Les tests OAuth
-utilisent les modules du profil (`vactory_api_key_auth`,
-`vactory_oauth_apikey`, classes de `vactory_decoupled`).
+Kernel et Unit dans `tests/` (groupe `void_admin_2fa`). Les tests OAuth et
+flood utilisent les modules du profil (`vactory_api_key_auth`,
+`vactory_oauth_apikey`, `vactory_flood_control`, classes de
+`vactory_decoupled`). Parcours navigateur (Playwright) : `tests/e2e/README.md`.
+
+## Flood
+
+- Mots de passe : flood du cœur (`user.flood`, réglé par flood_control),
+  inchangé par le module. `vactory_flood_control` réagit aux blocages du cœur
+  (compte ou IP) et envoie un mail à l'adresse de ses réglages.
+- Codes TOTP : flood de tfa (`tfa.failed_validation`), 6 codes faux en
+  5 minutes par défaut, compté par compte (`tfa_flood_uid_only: 1`), quelle
+  que soit l'IP. Il bloque l'étape du code, pas le mot de passe ; compteur
+  séparé ; `vactory_flood_control` n'y réagit pas. Déblocage : fin de la
+  fenêtre, ou page de flood_control.

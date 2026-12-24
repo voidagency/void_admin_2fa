@@ -44,3 +44,5 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   (`key_file`) ; aucune connexion d'un compte 2FA sans clé valide.
 - Page d'aide publique `/securite/double-authentification` (fr, ar, en) : toute application TOTP, exemples Microsoft et Google Authenticator.
 - Pages tfa et page d'aide dans le thème d'administration.
+- Parcours navigateur Playwright (`tests/e2e`) : compte existant, nouveau
+  compte, remise à zéro et récupération, compte front, flood.
