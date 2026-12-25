@@ -145,6 +145,9 @@ msgstr "يفتح هذا الرابط ذو الاستخدام الواحد إعد
 msgid "Set up two-factor authentication"
 msgstr "إعداد المصادقة الثنائية"
 
+msgid "Too many invalid recovery links from your network. Try again later."
+msgstr "عدد كبير جدًا من روابط الاسترداد غير الصالحة من شبكتك. حاول مرة أخرى لاحقًا."
+
 msgid "This recovery link has expired. Ask an administrator for a new one."
 msgstr "انتهت صلاحية رابط الاسترداد هذا. اطلب رابطًا جديدًا من أحد المسؤولين."
 

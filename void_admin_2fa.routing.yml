@@ -15,14 +15,12 @@ void_admin_2fa.recovery:
     _form: '\Drupal\void_admin_2fa\Form\RecoveryLoginForm'
     _title: 'Two-factor authentication recovery'
   requirements:
-    # Public: the one-use token is checked by the form.
+    # Public: the one-use token is checked by the form. The account is
+    # loaded by the form: same answer whether it exists or not.
     _access: 'TRUE'
     user: \d+
   options:
     no_cache: TRUE
-    parameters:
-      user:
-        type: entity:user
 
 void_admin_2fa.recovery_issue:
   path: '/user/{user}/security/tfa/recovery-link'

@@ -145,6 +145,9 @@ msgstr "Ce lien à usage unique ouvre la configuration de votre double authentif
 msgid "Set up two-factor authentication"
 msgstr "Configurer la double authentification"
 
+msgid "Too many invalid recovery links from your network. Try again later."
+msgstr "Trop de liens de récupération invalides depuis votre réseau. Réessayez plus tard."
+
 msgid "This recovery link has expired. Ask an administrator for a new one."
 msgstr "Ce lien de récupération a expiré. Demandez-en un nouveau à un administrateur."
 
