@@ -21,15 +21,17 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Keeps 2FA accounts away from the logins that have no second factor.
  *
- * - API key header (authentication provider api_key_auth) and bearer tokens
- *   of external
- *   providers (X-Auth-Provider: keycloak, facebook, google) do not
- *   authenticate a 2FA account.
+ * - Only the session cookie and OAuth2 tokens of the site (simple_oauth,
+ *   whose grants without a second factor are closed to these accounts)
+ *   authenticate a 2FA account; any other authentication provider (HTTP
+ *   Basic, API key header...) and bearer tokens of external providers
+ *   (X-Auth-Provider: keycloak, facebook, google) do not.
  * - a one-time token route (route vactory_decoupled.one_time_token, when a
  *   module provides it) gives no token to a 2FA
  *   account.
  * - /user/password?_format=json sends no reset mail to a 2FA account: same
- *   empty 200 response as core, so the account status does not leak.
+ *   empty 200 response as core, so the account status does not leak. The
+ *   body is read as core reads it: JSON, whatever the content type.
  *
  * Accounts with an exempt role (technical accounts) are left alone.
  */
@@ -40,6 +42,16 @@ class ApiAccessSubscriber implements EventSubscriberInterface {
    */
   public const EXTERNAL_PROVIDERS = ['keycloak', 'facebook', 'google'];
 
+  /**
+   * Authentication providers allowed for a 2FA account.
+   */
+  public const ALLOWED_PROVIDERS = ['cookie', 'oauth2'];
+
+  /**
+   * Provider that authenticates the current request, noted before.
+   */
+  protected ?string $provider = NULL;
+
   public function __construct(
     protected TwoFactorPolicy $policy,
     protected AccountInterface $currentUser,
@@ -47,6 +59,26 @@ class ApiAccessSubscriber implements EventSubscriberInterface {
     protected EntityTypeManagerInterface $entityTypeManager,
     protected LoggerInterface $logger,
   ) {}
+
+  /**
+   * Notes the provider that will authenticate the request.
+   *
+   * Same rule as the authentication manager: the first provider that
+   * applies. Noted before the authentication: once a session is restored,
+   * the provider that restored it may no longer apply.
+   */
+  public function onBeforeAuthentication(RequestEvent $event): void {
+    if (!$event->isMainRequest()) {
+      return;
+    }
+    $this->provider = NULL;
+    foreach ($this->authCollector->getSortedProviders() as $provider_id => $provider) {
+      if ($provider->applies($event->getRequest())) {
+        $this->provider = (string) $provider_id;
+        return;
+      }
+    }
+  }
 
   /**
    * Checks the request once routed.
@@ -69,36 +101,24 @@ class ApiAccessSubscriber implements EventSubscriberInterface {
   }
 
   /**
-   * Refuses an API key or external bearer that authenticated a 2FA account.
+   * Refuses a provider other than the session and the OAuth2 of the site.
+   *
+   * No provider: the account was not set by an authentication provider of
+   * this request (command line, tests).
    */
   protected function checkAuthentication(Request $request): void {
-    if ($this->currentUser->isAnonymous() || !$this->policy->isRequired($this->currentUser)) {
+    if ($this->currentUser->isAnonymous() || $this->provider === NULL || !$this->policy->isRequired($this->currentUser)) {
       return;
     }
-    $provider = $this->providerId($request);
+    $provider = $this->provider;
     $external = strtolower((string) $request->headers->get('X-Auth-Provider'));
-    if ($provider === 'api_key_auth' || ($provider === 'oauth2' && in_array($external, self::EXTERNAL_PROVIDERS, TRUE))) {
+    if (!in_array($provider, self::ALLOWED_PROVIDERS, TRUE) || ($provider === 'oauth2' && in_array($external, self::EXTERNAL_PROVIDERS, TRUE))) {
       $this->logger->warning('Request of @name refused: @provider does not authenticate an account that requires two-factor authentication.', [
         '@name' => $this->currentUser->getAccountName(),
         '@provider' => $provider === 'oauth2' ? $external : $provider,
       ]);
       throw new AccessDeniedHttpException('This account requires two-factor authentication.');
     }
-  }
-
-  /**
-   * Returns the authentication provider that handled the request.
-   *
-   * Same rule as the authentication manager: the first provider that
-   * applies.
-   */
-  protected function providerId(Request $request): ?string {
-    foreach ($this->authCollector->getSortedProviders() as $provider_id => $provider) {
-      if ($provider->applies($request)) {
-        return (string) $provider_id;
-      }
-    }
-    return NULL;
   }
 
   /**
@@ -125,7 +145,8 @@ class ApiAccessSubscriber implements EventSubscriberInterface {
    * Sends no password reset mail to a 2FA account through the JSON route.
    */
   protected function checkPasswordReset(RequestEvent $event): void {
-    $body = $this->body($event->getRequest());
+    // Core decodes the raw body as JSON, whatever the content type.
+    $body = $this->jsonBody($event->getRequest());
     $account = NULL;
     foreach (['name', 'mail'] as $property) {
       if (isset($body[$property]) && is_string($body[$property])) {
@@ -141,12 +162,16 @@ class ApiAccessSubscriber implements EventSubscriberInterface {
   }
 
   /**
-   * Returns the decoded body: form fields or JSON.
+   * Returns the decoded body: JSON, else form fields.
    */
   protected function body(Request $request): array {
-    if ($request->request->count()) {
-      return $request->request->all();
-    }
+    return $this->jsonBody($request) ?: $request->request->all();
+  }
+
+  /**
+   * Returns the raw body decoded as JSON.
+   */
+  protected function jsonBody(Request $request): array {
     $decoded = json_decode((string) $request->getContent(), TRUE);
     return is_array($decoded) ? $decoded : [];
   }
@@ -155,8 +180,14 @@ class ApiAccessSubscriber implements EventSubscriberInterface {
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    // Routed (32) and authenticated (300), before EnrollmentSubscriber.
-    return [KernelEvents::REQUEST => ['onRequest', 30]];
+    // Just before the authentication (300); then routed (32) and
+    // authenticated, before EnrollmentSubscriber.
+    return [
+      KernelEvents::REQUEST => [
+        ['onBeforeAuthentication', 301],
+        ['onRequest', 30],
+      ],
+    ];
   }
 
 }
