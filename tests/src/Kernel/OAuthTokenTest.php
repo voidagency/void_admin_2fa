@@ -9,8 +9,7 @@ use Drupal\Tests\simple_oauth\Functional\SimpleOauthTestTrait;
 use Drupal\consumers\Entity\Consumer;
 use Drupal\simple_oauth\Entity\Oauth2Scope;
 use Drupal\simple_oauth\Oauth2ScopeInterface;
-use Drupal\user\OneTimeAuthentication;
-use Drupal\vactory_api_key_auth\Entity\ApiKey;
+use Drupal\void_admin_2fa_test\Authentication\TestApiKeyAuth;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,9 +17,9 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * No OAuth token without second factor for a 2FA account.
  *
- * Real routes: /oauth/token (password and apikey grants of the profile),
- * /oauth/one-time-token (controller of vactory_decoupled, routed by the test
- * module), and a route that accepts the API key header.
+ * Real routes: /oauth/token (password grant of simple_oauth, "apikey" grant
+ * of the test module), a one-time token route and a route that accepts the
+ * API key header (provider of the test module).
  *
  * @group void_admin_2fa
  */
@@ -42,18 +41,11 @@ class OAuthTokenTest extends TwoFactorKernelTestBase {
     'consumers',
     'simple_oauth',
     'simple_oauth_password_grant',
-    'vactory_api_key_auth',
-    'vactory_oauth_apikey',
     'key',
     'encrypt',
     'real_aes',
     'tfa',
   ];
-
-  /**
-   * {@inheritdoc}
-   */
-  protected ?string $installProfileName = 'vactory_starter_kit';
 
   /**
    * Client secret of the test consumer.
@@ -90,7 +82,7 @@ class OAuthTokenTest extends TwoFactorKernelTestBase {
     $scope = Oauth2Scope::create([
       'name' => 'authenticated',
       'description' => 'Authenticated',
-      // No "apikey" here: the profile ships no scope schema for that grant.
+      // No "apikey" here: simple_oauth has no scope schema for that grant.
       'grant_types' => array_fill_keys(['password', 'refresh_token'], [
         'status' => TRUE,
         'description' => 'Authenticated',
@@ -134,8 +126,6 @@ class OAuthTokenTest extends TwoFactorKernelTestBase {
 
   /**
    * API key grant: refused to a 2FA account, given to an exempt account.
-   *
-   * Fm6ss-site: the live edit uses the key of a technical account.
    */
   public function testApikeyGrant(): void {
     $admin_key = $this->createApiKey('admin_key', (int) $this->admin->id());
@@ -167,20 +157,13 @@ class OAuthTokenTest extends TwoFactorKernelTestBase {
   }
 
   /**
-   * One-time token of vactory_decoupled: refused to a 2FA account.
+   * One-time token route: refused to a 2FA account.
    */
   public function testOneTimeToken(): void {
-    $this->registerProfileNamespaces();
     foreach ([$this->admin, $this->front] as $account) {
-      $timestamp = \Drupal::time()->getRequestTime();
       $responses[$account->getAccountName()] = $this->request('POST', '/oauth/one-time-token?_format=json', [
         'client_id' => 'front',
-        'client_secret' => $this->clientSecret,
         'uid' => $account->id(),
-        'timestamp' => $timestamp,
-        'hash' => $this->container->has(OneTimeAuthentication::class)
-          ? $this->container->get(OneTimeAuthentication::class)->generateHmac($account, $timestamp)
-          : user_pass_rehash($account, $timestamp),
       ]);
     }
     $this->assertSame(403, $responses['admin']->getStatusCode(), (string) $responses['admin']->getContent());
@@ -238,23 +221,10 @@ class OAuthTokenTest extends TwoFactorKernelTestBase {
    */
   protected function createApiKey(string $id, int $uid): string {
     $key = bin2hex(random_bytes(16));
-    ApiKey::create(['id' => $id, 'label' => $id, 'key' => $key, 'user_uuid' => $uid])->save();
+    $keys = $this->container->get('state')->get(TestApiKeyAuth::STATE, []);
+    $keys[$key] = $uid;
+    $this->container->get('state')->set(TestApiKeyAuth::STATE, $keys);
     return $key;
-  }
-
-  /**
-   * Makes the classes of vactory_decoupled (not installed here) loadable.
-   */
-  protected function registerProfileNamespaces(): void {
-    $profile = $this->root . '/profiles/contrib/vactory_starter_kit/modules';
-    if (!is_dir($profile . '/vactory_decoupled/src')) {
-      $this->markTestSkipped('vactory_starter_kit profile not found.');
-    }
-    $loader = $this->container->get('class_loader');
-    $loader->addPsr4('Drupal\\vactory_decoupled\\', $profile . '/vactory_decoupled/src');
-    if (is_dir($profile . '/vactory_core/src')) {
-      $loader->addPsr4('Drupal\\vactory_core\\', $profile . '/vactory_core/src');
-    }
   }
 
 }

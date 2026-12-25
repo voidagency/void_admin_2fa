@@ -9,7 +9,7 @@ use Drupal\Core\Hook\Order\Order;
 use Drupal\void_admin_2fa\Mail\CoreResetMail;
 
 /**
- * Mail hooks, after vactory_decoupled (Drupal 11.2+).
+ * Mail hooks, after the other modules (Drupal 11.2+).
  *
  * Module weight no longer orders hooks in Drupal 11: the order is explicit.
  */

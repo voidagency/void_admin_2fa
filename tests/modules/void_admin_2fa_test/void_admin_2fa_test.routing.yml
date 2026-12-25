@@ -1,4 +1,4 @@
-# The core login form on another route, as the private space shows it.
+# The core login form on another route, as some modules show it.
 void_admin_2fa_test.core_login:
   path: '/void-admin-2fa-test/core-login'
   defaults:
@@ -16,7 +16,7 @@ void_admin_2fa_test.page:
   requirements:
     _user_is_logged_in: 'TRUE'
 
-# A route that accepts the API key header (vactory_api_key_auth).
+# A route that accepts the API key header (provider api_key_auth).
 void_admin_2fa_test.api_key:
   path: '/void-admin-2fa-test/api-key'
   defaults:
@@ -26,12 +26,11 @@ void_admin_2fa_test.api_key:
   options:
     _auth: ['api_key_auth']
 
-# Route of vactory_decoupled, same name, path and controller: the OAuth test
-# loads the classes of the profile without installing the module.
+# One-time token route: the route name watched by void_admin_2fa.
 vactory_decoupled.one_time_token:
   path: '/oauth/one-time-token'
   defaults:
-    _controller: 'Drupal\vactory_decoupled\Controller\OneTimeToken::token'
+    _controller: '\Drupal\void_admin_2fa_test\Controller\OneTimeTokenController::token'
   methods: [POST]
   requirements:
     # Open, as the route it stands for.

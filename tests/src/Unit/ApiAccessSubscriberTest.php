@@ -22,9 +22,8 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 /**
  * Bearer tokens of external providers and API keys: no 2FA account.
  *
- * The bearer provider of vactory_decoupled (keycloak, facebook, google)
- * needs the remote providers: the decision is tested here, the real
- * providers in the ddev phase.
+ * A bearer provider of external identities (keycloak, facebook, google)
+ * needs the remote providers: the decision is tested here.
  *
  * @group void_admin_2fa
  */

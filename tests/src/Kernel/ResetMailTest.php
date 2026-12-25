@@ -10,8 +10,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Decoupled projects: 2FA accounts get the core reset link, not the front's.
  *
- * The test module rewrites the link as vactory_decoupled does when
- * BASE_FRONTEND_URL is set; void_admin_2fa runs after it (module weight).
+ * The test module rewrites the link to the front-end when BASE_FRONTEND_URL
+ * is set, as decoupled setups do; void_admin_2fa runs after it.
  *
  * @group void_admin_2fa
  */

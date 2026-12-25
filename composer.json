@@ -1,6 +1,6 @@
 {
     "name": "voidagency/void_admin_2fa",
-    "description": "Mandatory two-factor authentication (TOTP) for the back-office roles of vactory Drupal sites, on top of tfa.",
+    "description": "Mandatory two-factor authentication (TOTP) for chosen roles, on top of the TFA module.",
     "type": "drupal-module",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/voidagency/void_admin_2fa",

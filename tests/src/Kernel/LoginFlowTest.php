@@ -23,10 +23,7 @@ class LoginFlowTest extends TwoFactorKernelTestBase {
   use AssertMailTrait;
 
   /**
-   * Query strings that PHP turns into _format=json.
-   *
-   * The nginx rule on "?_format=json" misses the last four: PHP turns "."
-   * and " " in parameter names into "_" and decodes the name first.
+   * Query strings that PHP reads as _format=json.
    */
   public static function jsonFormats(): array {
     return [
@@ -73,7 +70,7 @@ class LoginFlowTest extends TwoFactorKernelTestBase {
   }
 
   /**
-   * The core login form on another route (private space) logs a 2FA out.
+   * The core login form on another route logs a 2FA account out.
    */
   public function testCoreLoginFormRefused(): void {
     $response = $this->submitLogin('/void-admin-2fa-test/core-login', 'admin');

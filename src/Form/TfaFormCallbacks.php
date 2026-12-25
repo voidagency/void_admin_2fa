@@ -19,9 +19,8 @@ final class TfaFormCallbacks {
   /**
    * Alters the tfa login form and code form.
    *
-   * The core login form also has the ID user_login_form (shown by the
-   * private space on the path of user.login): only the tfa form object is
-   * marked.
+   * The core login form also has the ID user_login_form (another module may
+   * show it on the path of user.login): only the tfa form object is marked.
    */
   public static function alterLoginForm(array &$form, FormStateInterface $form_state): void {
     $object = $form_state->getFormObject();

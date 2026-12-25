@@ -1,7 +1,7 @@
 name: 'Void admin 2FA'
 type: module
-description: 'Double authentification (TOTP) obligatoire pour les rôles du back-office, posée par projet au-dessus de tfa.'
-package: Void
+description: 'Mandatory two-factor authentication (TOTP) for chosen roles, on top of TFA.'
+package: Security
 core_version_requirement: ^10.3 || ^11.2
 php: 8.1
 dependencies:
