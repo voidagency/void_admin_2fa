@@ -7,75 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-msgid "Two-factor authentication"
-msgstr "Double authentification"
-
-msgid "Administration accounts of this site are protected by two-factor authentication: after your password, you enter a 6-digit code shown by an application on your phone. The code changes every 30 seconds."
-msgstr "Les comptes d'administration de ce site sont protégés par une double authentification : après votre mot de passe, vous saisissez un code à 6 chiffres affiché par une application sur votre téléphone. Le code change toutes les 30 secondes."
-
-msgid "1. Install an authenticator application"
-msgstr "1. Installez une application d'authentification"
-
-msgid "Google Play (Android)"
-msgstr "Google Play (Android)"
-
-msgid "App Store (iPhone)"
-msgstr "App Store (iPhone)"
-
-msgid "2. Link the application to your account"
-msgstr "2. Associez l'application à votre compte"
-
-msgid "Log in with your username and password, then open the <a href=\"@setup_url\">two-factor authentication page</a> of your account."
-msgstr "Connectez-vous avec votre identifiant et votre mot de passe, puis ouvrez la <a href=\"@setup_url\">page de double authentification</a> de votre compte."
-
-msgid "Enter your password again, then scan the QR code with the application."
-msgstr "Saisissez à nouveau votre mot de passe, puis scannez le QR code avec l'application."
-
-msgid "Enter the 6-digit code shown by the application to confirm."
-msgstr "Saisissez le code à 6 chiffres affiché par l'application pour confirmer."
-
-msgid "3. Keep your recovery codes"
-msgstr "3. Conservez vos codes de secours"
-
-msgid "4. Log in"
-msgstr "4. Connectez-vous"
-
-msgid "After your password, enter the code shown by the application. If the code is refused, check that the time of your phone is set automatically."
-msgstr "Après votre mot de passe, saisissez le code affiché par l'application. Si le code est refusé, vérifiez que l'heure de votre téléphone est réglée automatiquement."
-
-msgid "Lost or changed phone"
-msgstr "Téléphone perdu ou changé"
-
-msgid "Log in with a recovery code, then set up the application again on your new phone."
-msgstr "Connectez-vous avec un code de secours, puis configurez à nouveau l'application sur votre nouveau téléphone."
-
-msgid "Without a recovery code, contact @contact: an administrator will reset your second factor after checking your identity."
-msgstr "Sans code de secours, contactez @contact : un administrateur réinitialisera votre second facteur après avoir vérifié votre identité."
-
-msgid "Without a recovery code, contact the administrator of the site: they will reset your second factor after checking your identity."
-msgstr "Sans code de secours, contactez l'administrateur du site : il réinitialisera votre second facteur après avoir vérifié votre identité."
-
-msgid "Help: how to set up and use two-factor authentication"
-msgstr "Aide : configurer et utiliser la double authentification"
-
-msgid "Your account requires two-factor authentication. Set up an authenticator application to continue."
-msgstr "Votre compte exige la double authentification. Configurez une application d'authentification pour continuer."
-
-msgid "This account requires two-factor authentication. Log in with the form below."
-msgstr "Ce compte exige la double authentification. Connectez-vous avec le formulaire ci-dessous."
-
-msgid "Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it."
-msgstr "La double authentification n'est pas disponible : sa clé de chiffrement est absente. Les comptes d'administration ne peuvent pas se connecter tant que l'équipe technique ne l'a pas rétablie."
-
-msgid "Two-factor authentication is not available: the encryption key has changed since your application was set up. Contact the technical team."
-msgstr "La double authentification n'est pas disponible : la clé de chiffrement a changé depuis la configuration de votre application. Contactez l'équipe technique."
-
-msgid "These settings are imposed by the void_admin_2fa module: enabled, required roles, validation plugins (TOTP and recovery codes), logins before enrolment, no trusted browser, encryption profile. Changing them here has no effect; use $settings['void_admin_2fa'] in settings.php."
-msgstr "Ces réglages sont imposés par le module void_admin_2fa : activation, rôles requis, méthodes de validation (TOTP et codes de secours), connexions avant enrôlement, pas de navigateur de confiance, profil de chiffrement. Les modifier ici n'a pas d'effet ; utilisez $settings['void_admin_2fa'] dans settings.php."
-
-msgid "Mandatory two-factor authentication for the back-office roles. See the <a href=\":url\">help page for users</a>."
-msgstr "Double authentification obligatoire pour les rôles du back-office. Voir la <a href=\":url\">page d'aide des utilisateurs</a>."
-
 msgid "Two-factor authentication key"
 msgstr "Clé de la double authentification"
 
@@ -100,14 +31,50 @@ msgstr "Rôles soumis à la double authentification"
 msgid "Exempt service accounts: @exempt. Before enrolment: @logins logins within @days days."
 msgstr "Comptes de service exemptés : @exempt. Avant enrôlement : @logins connexions en @days jours."
 
+msgid "Two-factor authentication: ignored roles"
+msgstr "Double authentification : rôles ignorés"
+
+msgid "These roles are listed in the settings but have no effect: plain authenticated users stay out of two-factor authentication."
+msgstr "Ces rôles sont listés dans les réglages mais n'ont pas d'effet : les simples utilisateurs authentifiés restent hors de la double authentification."
+
+msgid "Two-factor authentication: roles to review"
+msgstr "Double authentification : rôles à examiner"
+
+msgid "Not subject to two-factor authentication, but with a restricted or administration permission. Add them to required_roles if they are back-office roles."
+msgstr "Non soumis à la double authentification, mais avec une permission restreinte ou d'administration. Ajoutez-les à required_roles si ce sont des rôles du back-office."
+
 msgid "Two-factor authentication exemptions"
 msgstr "Exemptions de la double authentification"
 
 msgid "These accounts are listed in exempt_accounts but have a back-office access: they stay subject to two-factor authentication. Only service accounts without back-office access can be exempt."
 msgstr "Ces comptes sont listés dans exempt_accounts mais ont un accès au back-office : ils restent soumis à la double authentification. Seuls des comptes de service sans accès au back-office peuvent être exemptés."
 
+msgid "Administration accounts of this site are protected by two-factor authentication: after your password, you enter a 6-digit code shown by an application on your phone. The code changes every 30 seconds."
+msgstr "Les comptes d'administration de ce site sont protégés par une double authentification : après votre mot de passe, vous saisissez un code à 6 chiffres affiché par une application sur votre téléphone. Le code change toutes les 30 secondes."
+
+msgid "1. Install an authenticator application"
+msgstr "1. Installez une application d'authentification"
+
 msgid "Any TOTP-compatible application works (6-digit codes renewed every 30 seconds), including a password manager that can generate these codes. Well-known examples:"
 msgstr "Toute application compatible TOTP fonctionne (codes à 6 chiffres renouvelés toutes les 30 secondes), y compris un gestionnaire de mots de passe qui sait générer ces codes. Exemples connus :"
+
+msgid "Google Play (Android)"
+msgstr "Google Play (Android)"
+
+msgid "App Store (iPhone)"
+msgstr "App Store (iPhone)"
+
+msgid "2. Link the application to your account"
+msgstr "2. Associez l'application à votre compte"
+
+msgid "Enter your password again, then scan the QR code with the application."
+msgstr "Saisissez à nouveau votre mot de passe, puis scannez le QR code avec l'application."
+
+msgid "Enter the 6-digit code shown by the application to confirm."
+msgstr "Saisissez le code à 6 chiffres affiché par l'application pour confirmer."
+
+msgid "3. Keep your recovery codes"
+msgstr "3. Conservez vos codes de secours"
 
 msgid "After the setup, generate your recovery codes from the two-factor authentication page of your account. Each code works once, instead of the application code."
 msgstr "Après la configuration, générez vos codes de secours depuis la page de double authentification de votre compte. Chaque code sert une seule fois, à la place du code de l'application."
@@ -115,8 +82,41 @@ msgstr "Après la configuration, générez vos codes de secours depuis la page d
 msgid "Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again."
 msgstr "Enregistrez ces codes maintenant, dans un gestionnaire de mots de passe ou sur papier rangé en lieu sûr. Chaque code ne sert qu'une fois. Sans eux, si vous perdez votre téléphone, seul un administrateur pourra vous redonner l'accès."
 
+msgid "4. Log in"
+msgstr "4. Connectez-vous"
+
+msgid "After your password, enter the code shown by the application. If the code is refused, check that the time of your phone is set automatically."
+msgstr "Après votre mot de passe, saisissez le code affiché par l'application. Si le code est refusé, vérifiez que l'heure de votre téléphone est réglée automatiquement."
+
+msgid "Lost or changed phone"
+msgstr "Téléphone perdu ou changé"
+
+msgid "Log in with a recovery code, then set up the application again on your new phone."
+msgstr "Connectez-vous avec un code de secours, puis configurez à nouveau l'application sur votre nouveau téléphone."
+
 msgid "Without a recovery code, an administrator checks your identity, resets your second factor and hands you a recovery link: it works once, for a limited time, and only opens the setup of the application."
 msgstr "Sans code de secours, un administrateur vérifie votre identité, réinitialise votre second facteur et vous remet un lien de récupération : il sert une seule fois, pendant une durée limitée, et n'ouvre que la configuration de l'application."
+
+msgid "Without a recovery code, contact the administrator of the site: they will reset your second factor after checking your identity."
+msgstr "Sans code de secours, contactez l'administrateur du site : il réinitialisera votre second facteur après avoir vérifié votre identité."
+
+msgid "Log in with your username and password, then open the <a href=\"@setup_url\">two-factor authentication page</a> of your account."
+msgstr "Connectez-vous avec votre identifiant et votre mot de passe, puis ouvrez la <a href=\"@setup_url\">page de double authentification</a> de votre compte."
+
+msgid "Without a recovery code, contact @contact: an administrator will reset your second factor after checking your identity."
+msgstr "Sans code de secours, contactez @contact : un administrateur réinitialisera votre second facteur après avoir vérifié votre identité."
+
+msgid "Issue a recovery link for %name?"
+msgstr "Délivrer un lien de récupération pour %name ?"
+
+msgid "Check the identity of the owner first. The link can be used once, for a limited time, and only opens the setup of the second factor. Hand it over yourself: it is not sent by mail."
+msgstr "Vérifiez d'abord l'identité du titulaire. Le lien sert une seule fois, pendant une durée limitée, et n'ouvre que la configuration du second facteur. Remettez-le vous-même : il n'est pas envoyé par mail."
+
+msgid "Recovery link, to hand over to the owner: @url"
+msgstr "Lien de récupération, à remettre au titulaire : @url"
+
+msgid "Two-factor authentication is not available: the encryption key has changed since your application was set up. Contact the technical team."
+msgstr "La double authentification n'est pas disponible : la clé de chiffrement a changé depuis la configuration de votre application. Contactez l'équipe technique."
 
 msgid "I have saved my recovery codes"
 msgstr "J'ai enregistré mes codes de secours"
@@ -133,26 +133,11 @@ msgstr "Codes de secours restants : @count."
 msgid "Generate new recovery codes (the current ones will stop working)"
 msgstr "Générer de nouveaux codes de secours (les codes actuels ne fonctionneront plus)"
 
-msgid "This page needs an active two-factor authentication. Set up your authenticator application first."
-msgstr "Cette page exige une double authentification active. Configurez d'abord votre application d'authentification."
+msgid "Help: how to set up and use two-factor authentication"
+msgstr "Aide : configurer et utiliser la double authentification"
 
-msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
-msgstr "Votre double authentification a été réinitialisée. Demandez un lien de récupération à un administrateur pour la configurer à nouveau."
-
-msgid "The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link."
-msgstr "Le délai pour configurer la double authentification est dépassé. Demandez un lien de récupération à un administrateur."
-
-msgid "Two-factor authentication set up on @date."
-msgstr "Double authentification configurée le @date."
-
-msgid "Last recovery link used on @date. If it was not you, contact @contact."
-msgstr "Dernier lien de récupération utilisé le @date. Si ce n'était pas vous, contactez @contact."
-
-msgid "the administrator of the site"
-msgstr "l'administrateur du site"
-
-msgid "Two-factor authentication recovery"
-msgstr "Récupération de la double authentification"
+msgid "These settings are imposed by the void_admin_2fa module: enabled, required roles, validation plugins (TOTP and recovery codes), logins before enrolment, no trusted browser, encryption profile. Changing them here has no effect; use $settings['void_admin_2fa'] in settings.php."
+msgstr "Ces réglages sont imposés par le module void_admin_2fa : activation, rôles requis, méthodes de validation (TOTP et codes de secours), connexions avant enrôlement, pas de navigateur de confiance, profil de chiffrement. Les modifier ici n'a pas d'effet ; utilisez $settings['void_admin_2fa'] dans settings.php."
 
 msgid "This one-use link opens the setup of your two-factor authentication. You will need your password and your phone."
 msgstr "Ce lien à usage unique ouvre la configuration de votre double authentification. Il vous faudra votre mot de passe et votre téléphone."
@@ -166,32 +151,311 @@ msgstr "Ce lien de récupération a expiré. Demandez-en un nouveau à un admini
 msgid "This recovery link is not valid or was already used. Ask an administrator for a new one."
 msgstr "Ce lien de récupération n'est pas valide ou a déjà servi. Demandez-en un nouveau à un administrateur."
 
-msgid "Set up two-factor authentication before changing your e-mail address."
-msgstr "Configurez la double authentification avant de changer votre adresse e-mail."
+msgid "Two-factor authentication"
+msgstr "Double authentification"
 
-msgid "Two-factor authentication recovery link"
-msgstr "Lien de récupération de la double authentification"
+msgid "Two-factor authentication set up on @date."
+msgstr "Double authentification configurée le @date."
 
-msgid "Issue a recovery link for %name?"
-msgstr "Délivrer un lien de récupération pour %name ?"
+msgid "Last recovery link used on @date. If it was not you, contact @contact."
+msgstr "Dernier lien de récupération utilisé le @date. Si ce n'était pas vous, contactez @contact."
 
-msgid "Check the identity of the owner first. The link can be used once, for a limited time, and only opens the setup of the second factor. Hand it over yourself: it is not sent by mail."
-msgstr "Vérifiez d'abord l'identité du titulaire. Le lien sert une seule fois, pendant une durée limitée, et n'ouvre que la configuration du second facteur. Remettez-le vous-même : il n'est pas envoyé par mail."
+msgid "the administrator of the site"
+msgstr "l'administrateur du site"
 
-msgid "Recovery link, to hand over to the owner: @url"
-msgstr "Lien de récupération, à remettre au titulaire : @url"
+msgid "Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it."
+msgstr "La double authentification n'est pas disponible : sa clé de chiffrement est absente. Les comptes d'administration ne peuvent pas se connecter tant que l'équipe technique ne l'a pas rétablie."
+
+msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
+msgstr "Votre double authentification a été réinitialisée. Demandez un lien de récupération à un administrateur pour la configurer à nouveau."
+
+msgid "The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link."
+msgstr "Le délai pour configurer la double authentification est dépassé. Demandez un lien de récupération à un administrateur."
+
+msgid "This account requires two-factor authentication. Log in with the form below."
+msgstr "Ce compte exige la double authentification. Connectez-vous avec le formulaire ci-dessous."
+
+msgid "Two-factor authentication required"
+msgstr "Double authentification requise"
+
+msgid "Your role requires two-factor authentication. This page stays closed until you set it up."
+msgstr "Votre rôle exige la double authentification. Cette page reste fermée tant que vous ne l'avez pas configurée."
+
+msgid "Your account requires two-factor authentication. Set up an authenticator application to continue."
+msgstr "Votre compte exige la double authentification. Configurez une application d'authentification pour continuer."
+
+msgid "Mandatory two-factor authentication for the back-office roles. See the <a href=\":url\">help page for users</a>."
+msgstr "Double authentification obligatoire pour les rôles du back-office. Voir la <a href=\":url\">page d'aide des utilisateurs</a>."
 
 msgid "2FA recovery link"
 msgstr "Lien de récupération 2FA"
 
-msgid "Two-factor authentication: ignored roles"
-msgstr "Double authentification : rôles ignorés"
+msgid "Set up two-factor authentication before changing your e-mail address."
+msgstr "Configurez la double authentification avant de changer votre adresse e-mail."
 
-msgid "These roles are listed in the settings but have no effect: plain authenticated users stay out of two-factor authentication."
-msgstr "Ces rôles sont listés dans les réglages mais n'ont pas d'effet : les simples utilisateurs authentifiés restent hors de la double authentification."
+msgid "No valid key: administration accounts will not be able to log in. Generate a key with <code>openssl rand -base64 32</code> and set it in the <code>TFA_ENCRYPTION_KEY</code> environment variable (see the README of the module)."
+msgstr "Pas de clé valide : les comptes d'administration ne pourront pas se connecter. Générez une clé avec <code>openssl rand -base64 32</code> et placez-la dans la variable d'environnement <code>TFA_ENCRYPTION_KEY</code> (voir le README du module)."
 
-msgid "Two-factor authentication: roles to review"
-msgstr "Double authentification : rôles à examiner"
+msgid "Two-factor authentication recovery"
+msgstr "Récupération de la double authentification"
 
-msgid "Not subject to two-factor authentication, but with a restricted or administration permission. Add them to required_roles if they are back-office roles."
-msgstr "Non soumis à la double authentification, mais avec une permission restreinte ou d'administration. Ajoutez-les à required_roles si ce sont des rôles du back-office."
+msgid "Two-factor authentication recovery link"
+msgstr "Lien de récupération de la double authentification"
+
+msgid "Mandatory two-factor authentication (TOTP) for chosen roles, on top of TFA."
+msgstr "Double authentification (TOTP) obligatoire pour des rôles choisis, sur la base de TFA."
+
+# Strings of the tfa module shown along the two-factor authentication
+# flow of this module, and the configuration of tfa (tfa.settings).
+
+msgid "Two-Factor Authentication"
+msgstr "Double authentification"
+
+msgid "User Logon"
+msgstr "Connexion"
+
+msgid "TFA"
+msgstr "Double authentification"
+
+msgid "TFA setup"
+msgstr "Configuration de la double authentification"
+
+msgid "TFA disable"
+msgstr "Désactivation de la double authentification"
+
+msgid "Application verification code"
+msgstr "Code de vérification de l'application"
+
+msgid "Verification code is application generated and @length digits long."
+msgstr "Le code de vérification est généré par l'application et comporte @length chiffres."
+
+msgid "Can't access your account? Use one of your recovery codes."
+msgstr "Vous ne pouvez pas accéder à votre compte ? Utilisez l'un de vos codes de secours."
+
+msgid "Verify"
+msgstr "Vérifier"
+
+msgid "Invalid application code. Please try again."
+msgstr "Code de l'application invalide. Veuillez réessayer."
+
+msgid "Invalid code, it was recently used for a login. Please try a new code."
+msgstr "Code invalide : il a déjà servi récemment pour une connexion. Veuillez attendre un nouveau code."
+
+msgid "Enter one of your recovery codes"
+msgstr "Saisissez l'un de vos codes de secours"
+
+msgid "Recovery codes were generated when you first set up TFA. Format: XXX XXX XXX"
+msgstr "Les codes de secours ont été générés lors de la configuration de la double authentification. Format : XXX XXX XXX"
+
+msgid "You have no unused codes available."
+msgstr "Vous n'avez plus de code de secours inutilisé."
+
+msgid "Invalid recovery code."
+msgstr "Code de secours invalide."
+
+msgid "Having Trouble?"
+msgstr "Un problème ?"
+
+msgid "Try one of your other enabled validation methods."
+msgstr "Essayez l'une de vos autres méthodes de vérification."
+
+msgid "TFA Time-based one-time password (TOTP)"
+msgstr "Application d'authentification (code TOTP)"
+
+msgid "TFA Recovery Code"
+msgstr "Code de secours"
+
+msgid "Failed validation limit reached. %limit wrong codes in @interval. Try again later."
+msgstr "Limite de tentatives atteinte : %limit codes erronés en @interval. Réessayez plus tard."
+
+msgid "An unexpected error occurred attempting to display the TFA Entry form."
+msgstr "Une erreur inattendue s'est produite à l'affichage du formulaire de code."
+
+msgid "You have tried to use a one-time login link that has expired. Please request a new one using the form below."
+msgstr "Vous avez essayé d'utiliser un lien de connexion à usage unique qui a expiré. Veuillez en demander un nouveau avec le formulaire ci-dessous."
+
+msgid "You have just used your one-time login link. It is no longer necessary to use this link to log in. Please change your password."
+msgstr "Vous venez d'utiliser votre lien de connexion à usage unique. Il n'est plus nécessaire pour vous connecter. Veuillez changer votre mot de passe."
+
+msgid "You are required to <a href=\"@link\">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login."
+msgid_plural "You are required to <a href=\"@link\">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login."
+msgstr[0] "Vous devez <a href=\"@link\">configurer la double authentification</a>. Il vous reste @remaining connexion. Ensuite, vous ne pourrez plus vous connecter."
+msgstr[1] "Vous devez <a href=\"@link\">configurer la double authentification</a>. Il vous reste @remaining connexions. Ensuite, vous ne pourrez plus vous connecter."
+
+msgid "You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login."
+msgid_plural "You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login."
+msgstr[0] "Vous devez configurer la double authentification, mais votre compte n'a pas les permissions nécessaires. Veuillez contacter un administrateur. Il vous reste @remaining connexion. Ensuite, vous ne pourrez plus vous connecter."
+msgstr[1] "Vous devez configurer la double authentification, mais votre compte n'a pas les permissions nécessaires. Veuillez contacter un administrateur. Il vous reste @remaining connexions. Ensuite, vous ne pourrez plus vous connecter."
+
+msgid "Two-factor authentication (TFA) provides\n      additional security for your account. With TFA enabled, you log in to\n      the site with a verification code in addition to your username and\n      password."
+msgstr "La double authentification renforce la sécurité de votre compte : une fois activée, vous vous connectez au site avec un code de vérification en plus de votre nom d'utilisateur et de votre mot de passe."
+
+msgid "Status: <strong>TFA enabled</strong>, set\n          @time. <a href=\":url\">Disable TFA</a>"
+msgstr "État : <strong>double authentification activée</strong> le @time. <a href=\":url\">Désactiver la double authentification</a>"
+
+msgid "Status: <strong>TFA enabled</strong>, set @time."
+msgstr "État : <strong>double authentification activée</strong> le @time."
+
+msgid "Status: <strong>TFA disabled</strong>, set @time."
+msgstr "État : <strong>double authentification désactivée</strong> le @time."
+
+msgid "Validation plugins"
+msgstr "Méthodes de vérification"
+
+msgid "Number of times validation skipped: @skipped of @limit"
+msgstr "Connexions sans code utilisées : @skipped sur @limit"
+
+msgid "Reset skip validation attempts"
+msgstr "Remettre à zéro les connexions sans code"
+
+msgid "Validation attempts have been reset for user @name."
+msgstr "Les connexions sans code de l'utilisateur @name ont été remises à zéro."
+
+msgid "TFA application"
+msgstr "Application d'authentification"
+
+msgid "Generate verification codes from a mobile or desktop application."
+msgstr "Générez les codes de vérification avec une application mobile ou de bureau."
+
+msgid "Set up application"
+msgstr "Configurer l'application"
+
+msgid "Reset application"
+msgstr "Réinitialiser l'application"
+
+msgid "Validation Plugin: @plugin"
+msgstr "Méthode de vérification : @plugin"
+
+msgid "Install authentication code application on your mobile or desktop device:"
+msgstr "Installez une application d'authentification sur votre téléphone ou votre ordinateur :"
+
+msgid "Recovery Codes"
+msgstr "Codes de secours"
+
+msgid "Generate one-time use codes for two-factor login. These are generally used to recover your account in case you lose access to another 2nd-factor device."
+msgstr "Générez des codes à usage unique pour la double authentification. Ils servent à retrouver l'accès à votre compte si vous perdez votre application."
+
+msgid "Generate codes"
+msgstr "Générer les codes"
+
+msgid "Reset codes"
+msgstr "Renouveler les codes"
+
+msgid "Show codes"
+msgstr "Afficher les codes"
+
+msgid "Enter your current password to\n        alter TFA settings for account %name."
+msgstr "Saisissez votre mot de passe actuel pour modifier la double authentification du compte %name."
+
+msgid "Enter your current password to continue."
+msgstr "Saisissez votre mot de passe actuel pour continuer."
+
+msgid "Current password"
+msgstr "Mot de passe actuel"
+
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Skip"
+msgstr "Passer"
+
+msgid "Skip and finish"
+msgstr "Passer et terminer"
+
+msgid "plugin"
+msgstr "méthode"
+
+msgid "Incorrect password."
+msgstr "Mot de passe incorrect."
+
+msgid "Setup of @plugin_label canceled."
+msgstr "Configuration de @plugin_label annulée."
+
+msgid "There was an error during TFA setup. Your settings have not been saved."
+msgstr "Une erreur s'est produite pendant la configuration de la double authentification. Vos réglages n'ont pas été enregistrés."
+
+msgid "TFA setup complete."
+msgstr "Double authentification configurée."
+
+msgid "One setup step remaining."
+msgid_plural "@count TFA setup steps remain."
+msgstr[0] "Il reste une étape de configuration."
+msgstr[1] "Il reste @count étapes de configuration."
+
+msgid "The two-factor authentication application will be used during this setup and for generating codes during regular authentication. If the application supports it, scan the QR code below to get the setup code otherwise you can manually enter the text code."
+msgstr "L'application d'authentification sert pendant cette configuration puis pour générer les codes à chaque connexion. Scannez le QR code ci-dessous avec l'application ou, à défaut, saisissez le code texte à la main."
+
+msgid "Enter this code into your two-factor authentication app or scan the QR code below."
+msgstr "Saisissez ce code dans votre application d'authentification ou scannez le QR code ci-dessous."
+
+msgid "QR code for TFA setup"
+msgstr "QR code de configuration de la double authentification"
+
+msgid "A verification code will be generated after you scan the above QR code or manually enter the setup code. The verification code is six digits long."
+msgstr "Un code de vérification est généré une fois le QR code ci-dessus scanné ou le code de configuration saisi. Il comporte six chiffres."
+
+msgid "Verify and save"
+msgstr "Vérifier et enregistrer"
+
+msgid "Application code verified."
+msgstr "Code de l'application vérifié."
+
+msgid "Application codes not enabled."
+msgstr "Codes de l'application non activés."
+
+msgid "TFA TOTP Setup"
+msgstr "Configuration de l'application d'authentification"
+
+msgid "Print or copy these codes and store them somewhere safe before continuing."
+msgstr "Imprimez ou copiez ces codes et conservez-les en lieu sûr avant de continuer."
+
+msgid "Save codes to account"
+msgstr "Enregistrer les codes sur le compte"
+
+msgid "Recovery codes saved."
+msgstr "Codes de secours enregistrés."
+
+msgid "Recovery codes not saved."
+msgstr "Codes de secours non enregistrés."
+
+msgid "TFA Recovery Code Setup"
+msgstr "Configuration des codes de secours"
+
+msgid "Are you sure you want to disable TFA for user %name?"
+msgstr "Voulez-vous vraiment désactiver la double authentification de l'utilisateur %name ?"
+
+msgid "TFA settings and data will be lost. %name can re-enable TFA again from their profile."
+msgstr "Les réglages et données de double authentification seront perdus. %name pourra la réactiver depuis son compte."
+
+msgid "Confirm your current password"
+msgstr "Confirmez votre mot de passe actuel"
+
+msgid "Disable"
+msgstr "Désactiver"
+
+msgid "TFA disable cancelled."
+msgstr "Désactivation de la double authentification annulée."
+
+msgid "TFA Disable cancelled."
+msgstr "Désactivation de la double authentification annulée."
+
+msgid "TFA has been disabled."
+msgstr "La double authentification a été désactivée."
+
+msgid "Contact support to reset your access"
+msgstr "Contactez l'assistance pour rétablir votre accès"
+
+msgid "Your [site:name] account now has two-factor authentication"
+msgstr "Votre compte [site:name] est maintenant protégé par la double authentification"
+
+msgid "[user:display-name],\n\nThanks for configuring two-factor authentication on your [site:name] account!\n\nThis additional level of security will help to ensure that only you are able to log in to your account.\n\nIf you ever lose the device you configured, you should act quickly to delete its association with this account.\n\n--\n[site:name] team"
+msgstr "[user:display-name],\n\nMerci d'avoir configuré la double authentification sur votre compte [site:name] !\n\nCe niveau de sécurité supplémentaire garantit que vous seul pouvez vous connecter à votre compte.\n\nSi vous perdez l'appareil configuré, agissez rapidement pour le dissocier de ce compte.\n\n--\nL'équipe [site:name]"
+
+msgid "Your [site:name] account no longer has two-factor authentication"
+msgstr "Votre compte [site:name] n'est plus protégé par la double authentification"
+
+msgid "[user:display-name],\n\nTwo-factor authentication has been disabled on your [site:name] account.\n\nIf you did not take this action, please contact a site administrator immediately.\n\n--\n[site:name] team"
+msgstr "[user:display-name],\n\nLa double authentification a été désactivée sur votre compte [site:name].\n\nSi vous n'êtes pas à l'origine de cette action, contactez immédiatement un administrateur du site.\n\n--\nL'équipe [site:name]"

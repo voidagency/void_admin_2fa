@@ -9,13 +9,19 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Theme\ThemeNegotiatorInterface;
 
 /**
- * Shows the tfa pages and the help page in the administration theme.
+ * Shows the 2FA pages in the administration theme.
  *
- * The login and code forms are shown to anonymous visitors, who do not get
- * the administration theme; the front theme of decoupled projects only shows
- * the front in an iframe to them.
+ * The tfa pages, the help page and the recovery link page. The login and
+ * code forms and the recovery link page are shown to anonymous visitors,
+ * who do not get the administration theme; the front theme of decoupled
+ * projects only shows the front in an iframe to them.
  */
 class AdminThemeNegotiator implements ThemeNegotiatorInterface {
+
+  /**
+   * Routes of the module shown in the administration theme.
+   */
+  public const ROUTES = ['void_admin_2fa.help', 'void_admin_2fa.recovery'];
 
   public function __construct(protected ConfigFactoryInterface $configFactory) {}
 
@@ -24,7 +30,7 @@ class AdminThemeNegotiator implements ThemeNegotiatorInterface {
    */
   public function applies(RouteMatchInterface $route_match): bool {
     $route_name = (string) $route_match->getRouteName();
-    return (str_starts_with($route_name, 'tfa.') || $route_name === 'void_admin_2fa.help')
+    return (str_starts_with($route_name, 'tfa.') || in_array($route_name, self::ROUTES, TRUE))
       && $this->adminTheme() !== '';
   }
 

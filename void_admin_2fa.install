@@ -25,7 +25,6 @@ function void_admin_2fa_install($is_syncing) {
   foreach (ConfigEnforcementSubscriber::enforcedValues() + TfaSettingsOverride::tfaSettings() as $key => $value) {
     $config->set($key, $value);
   }
-  $config->set('help_text', 'Aide : /securite/double-authentification. Appareil perdu : code de secours, ou contactez un administrateur.');
   $config->save();
 
   // Removes the forbidden permissions, grants "setup own tfa".

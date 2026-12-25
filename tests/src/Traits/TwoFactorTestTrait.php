@@ -205,11 +205,13 @@ trait TwoFactorTestTrait {
    *
    * In-process: sessions are not saved in CLI, so the HTTP kernel loses the
    * tfa context between the password and the code. The route is the real
-   * one (the guard checks it), the code check is tfa's.
+   * one (the guard checks it), the code check is tfa's. $plugin chooses
+   * another validation plugin of the account, as the links of the form do
+   * (?plugin=tfa_recovery_code).
    */
-  protected function submitEntryForm(UserInterface $account, string $code): void {
+  protected function submitEntryForm(UserInterface $account, string $code, string $plugin = ''): void {
     $uid = (int) $account->id();
-    $request = Request::create('/tfa/' . $uid . '/hash', 'POST');
+    $request = Request::create('/tfa/' . $uid . '/hash' . ($plugin ? '?plugin=' . $plugin : ''), 'POST');
     $request->setSession($this->container->get('session'));
     $request->attributes->add($this->container->get('router.no_access_checks')->matchRequest($request));
     $this->container->get('request_stack')->push($request);

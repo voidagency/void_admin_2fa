@@ -16,6 +16,13 @@ qui ne passent pas par le second facteur.
   n'a plus d'effet sur ces valeurs. Les permissions `admin tfa settings` et
   `disable own tfa` ne sont données à aucun rôle ; personne ne désactive son
   propre second facteur.
+- **Flood des codes** : 5 codes faux par heure et par compte, quelle que soit
+  l'adresse IP (`tfa_flood_threshold: 5`, `tfa_flood_window: 3600`,
+  `tfa_flood_uid_only: 1`, imposés). Codes TOTP et codes de secours
+  partagent le même compteur ; un code juste le remet à zéro. Le compte reste
+  bloqué à l'étape du code (le mot de passe passe toujours) jusqu'à la fin de
+  la fenêtre, ou jusqu'au déblocage par un administrateur (module
+  flood_control, ou vidage de l'événement `tfa.failed_validation`).
 - **Premier enrôlement** : l'utilisateur configure lui-même son application.
   Avant cela, une période de grâce courte (nombre de connexions et durée
   réglables) laisse le travail courant ouvert et refuse les accès sensibles
@@ -41,7 +48,8 @@ qui ne passent pas par le second facteur.
 - **Page d'aide** publique `/securite/double-authentification` (anglais,
   français, arabe) : toute application compatible TOTP convient ; Microsoft
   Authenticator et Google Authenticator en exemples.
-- **Thème** : pages de TFA et page d'aide dans le thème d'administration.
+- **Thème** : pages de TFA, page d'aide et page du lien de récupération dans
+  le thème d'administration.
 
 ### Intégrations optionnelles
 
@@ -154,8 +162,32 @@ route :
   `entity.user_role.`, `user.admin_`, `user.role_`, `system.modules_`,
   `system.theme`, `config.`.
 
+La page 403 dit pourquoi (le rôle exige la double authentification) et donne
+le lien de configuration du compte et celui de la page d'aide ; une requête
+JSON ou AJAX reçoit un simple 403.
+
 Restent ouverts le travail courant permis par les autres permissions,
 l'enrôlement, l'aide et la déconnexion.
+
+## Traductions
+
+Le module livre ses traductions française et arabe
+(`translations/void_admin_2fa.fr.po`, `translations/void_admin_2fa.ar.po`) :
+toutes ses chaînes, les chaînes de TFA affichées pendant la connexion,
+l'enrôlement, les codes de secours et la remise à zéro (TFA n'en livre pas),
+ainsi que la configuration de TFA traduite par locale (mails d'activation et
+de désactivation, texte d'aide). Les textes sources sont en anglais : aucun
+fichier anglais n'est livré.
+
+Avec le module locale, l'import est automatique, sans serveur de traduction :
+
+- à l'installation du module sur un site qui a déjà le français ou l'arabe ;
+- à l'ajout d'une de ces langues (interface ou `drush language:add`).
+
+Les fichiers sont trouvés quel que soit le dossier du module. Après une mise
+à jour du module, `drush locale:check` puis `drush locale:update` importent
+les chaînes nouvelles ; une traduction modifiée sur le site (personnalisée)
+est conservée.
 
 ## Téléphone perdu
 
@@ -190,8 +222,10 @@ l'enrôlement, l'aide et la déconnexion.
 - Une remise à zéro faite par `drush tfa:reset-user` est journalisée par le
   module à la tentative de connexion suivante, sans auteur (l'auteur figure
   dans le journal de TFA).
-- Le flood des codes est celui de TFA (réglages `tfa_flood_*`), distinct du
-  flood des mots de passe du cœur.
+- Le flood des codes est celui de TFA (événement `tfa.failed_validation`),
+  distinct du flood des mots de passe du cœur : un blocage des codes ne
+  déclenche pas les événements de blocage du cœur. Une surcharge
+  `$config['tfa.settings']` dans `settings.php` change aussi ses seuils.
 
 ## Prérequis
 

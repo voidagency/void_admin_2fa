@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Drupal\void_admin_2fa\EventSubscriber;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Link;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\Render\MainContent\MainContentRendererInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Drupal\void_admin_2fa\Enrolment;
+use Drupal\void_admin_2fa\Form\TfaFormCallbacks;
 use Drupal\void_admin_2fa\SensitiveRoutes;
 use Drupal\void_admin_2fa\TwoFactorPolicy;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -24,7 +28,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Limits a 2FA account whose second factor is not active.
  *
  * - First enrolment, grace running: everyday work stays open, sensitive
- *   routes (SensitiveRoutes) answer 403.
+ *   routes (SensitiveRoutes) answer 403, with a page that says why and links
+ *   to the setup.
  * - Grace over, session of a recovery link, or account reset after an
  *   enrolment: enrolment only (plus help and logout); other pages redirect
  *   to the enrolment page.
@@ -59,6 +64,8 @@ class EnrollmentSubscriber implements EventSubscriberInterface {
     protected AccountInterface $currentUser,
     protected EntityTypeManagerInterface $entityTypeManager,
     protected MessengerInterface $messenger,
+    protected MainContentRendererInterface $htmlRenderer,
+    protected RouteMatchInterface $routeMatch,
   ) {}
 
   /**
@@ -90,9 +97,39 @@ class EnrollmentSubscriber implements EventSubscriberInterface {
     }
     $route = $request->attributes->get('_route_object');
     if ($route && $this->sensitiveRoutes->isSensitive($route_name, $route)) {
-      $this->messenger->addError($this->t('This page needs an active two-factor authentication. Set up your authenticator application first.'));
+      $this->refuseSensitive($event, $uid);
+    }
+  }
+
+  /**
+   * Refuses a sensitive route: 403 page that says why (plain 403 otherwise).
+   *
+   * The reason is in the page itself, not in a status message: a theme
+   * without a messages region would show a bare 403.
+   */
+  protected function refuseSensitive(RequestEvent $event, int $uid): void {
+    $request = $event->getRequest();
+    if ($request->getRequestFormat() !== 'html' || $request->isXmlHttpRequest()) {
       throw new AccessDeniedHttpException('Two-factor authentication not active yet.');
     }
+    $build = [
+      '#title' => $this->t('Two-factor authentication required'),
+      'reason' => [
+        '#markup' => '<p>' . $this->t('Your role requires two-factor authentication. This page stays closed until you set it up.') . '</p>',
+      ],
+      'setup' => [
+        '#type' => 'container',
+        'link' => Link::fromTextAndUrl(
+          $this->t('Set up two-factor authentication'),
+          Url::fromRoute('tfa.overview', ['user' => $uid]),
+        )->toRenderable(),
+      ],
+      'help' => TfaFormCallbacks::helpLink(),
+      '#cache' => ['max-age' => 0],
+    ];
+    $response = $this->htmlRenderer->renderResponse($build, $request, $this->routeMatch);
+    $response->setStatusCode(403);
+    $event->setResponse($response);
   }
 
   /**

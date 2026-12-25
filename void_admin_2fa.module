@@ -28,6 +28,20 @@ function void_admin_2fa_help($route_name, RouteMatchInterface $route_match) {
 }
 
 /**
+ * Implements hook_locale_translation_projects_alter().
+ *
+ * The translations shipped in translations/ are found wherever the module is
+ * installed: the pattern of the .info.yml file names modules/contrib, the
+ * composer path.
+ */
+function void_admin_2fa_locale_translation_projects_alter(array &$projects) {
+  if (isset($projects['void_admin_2fa'])) {
+    $path = \Drupal::service('extension.list.module')->getPath('void_admin_2fa');
+    $projects['void_admin_2fa']['info']['interface translation server pattern'] = $path . '/translations/%project.%language.po';
+  }
+}
+
+/**
  * Implements hook_rebuild().
  *
  * Settings warnings in the log at each cache rebuild (deployments).

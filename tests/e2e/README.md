@@ -13,12 +13,15 @@ E2E_BASE_URL=https://site.ddev.site E2E_DRUSH="ddev drush" tests/e2e/run.sh
 E2E_BASE_URL=… E2E_DRUSH=… tests/e2e/run.sh specs/flood.spec.ts
 ```
 
-`run.sh` crée les comptes de test (mots de passe tirés au sort, passés au seul
-processus Playwright), un rôle de test pour l'administrateur (`administer
-users`, `administer tfa for other users`), lit les seuils de flood du site,
-vide les compteurs des comptes de test, puis supprime comptes et rôle à la fin
-(`E2E_KEEP=1` pour les garder). Variables facultatives : `E2E_PATH_PREFIX`
-(ex. `/fr`), `E2E_OUTPUT_DIR`, `E2E_REPORT_DIR`.
+`run.sh` crée les comptes de test, un rôle de test pour l'administrateur
+(`administer users`, `administer tfa for other users`), lit les seuils de flood
+du site, vide les compteurs des comptes de test, puis supprime comptes et rôle
+à la fin (`E2E_KEEP=1` pour les garder). Les mots de passe des comptes sont
+tirés au sort par le site (`drush php:eval`) et lus sur la sortie de drush :
+aucun mot de passe ne passe en argument d'une commande (visible par `ps` et
+dans l'historique du shell), ni n'est affiché ou écrit. Playwright les reçoit
+par l'environnement de son seul processus. Variables facultatives :
+`E2E_PATH_PREFIX` (ex. `/fr`), `E2E_OUTPUT_DIR`, `E2E_REPORT_DIR`.
 
 Les secrets TOTP sont lus sur la page d'enrôlement (champ du secret à côté du
 QR code) et les codes calculés dans le test (`lib/totp.ts`, RFC 6238). Pas de
