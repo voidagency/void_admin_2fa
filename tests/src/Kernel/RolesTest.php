@@ -101,8 +101,9 @@ class RolesTest extends TwoFactorKernelTestBase {
       $this->logout();
     }
 
-    // The service account gets a subject role: subject again, warning.
+    // The service account gets a back-office role: subject again, warning.
     $logger = $this->captureLogs();
+    Role::load('webmaster')->grantPermission('access administration pages')->save();
     $this->technical->addRole('webmaster');
     $this->technical->save();
     $this->assertRequired(TRUE, $this->technical);

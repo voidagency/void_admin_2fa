@@ -67,9 +67,11 @@ class TwoFactorPolicy {
   /**
    * Whether the account must use a second factor.
    *
-   * User 1 and the accounts of a required role do. A service account listed
-   * in exempt_accounts does not, unless it has a back-office access: then it
-   * stays subject to 2FA and a warning is logged.
+   * User 1 and the accounts of a required role do. An account of a required
+   * role listed in exempt_accounts (a service account) does not, as long as
+   * it has no back-office access (administrator role flag or one of
+   * BACK_OFFICE_PERMISSIONS): otherwise it stays subject to 2FA and a
+   * warning is logged.
    */
   public function isRequired(AccountInterface $account): bool {
     if ($account->isAnonymous()) {
@@ -131,8 +133,14 @@ class TwoFactorPolicy {
    * Whether the account can reach the back-office.
    */
   public function hasBackOfficeAccess(AccountInterface $account): bool {
-    if ((int) $account->id() === 1 || array_intersect(TwoFactorSettings::requiredRoles(), $account->getRoles(TRUE))) {
+    if ((int) $account->id() === 1) {
       return TRUE;
+    }
+    // A role with the administrator flag has every permission.
+    foreach ($this->entityTypeManager->getStorage('user_role')->loadMultiple($account->getRoles(TRUE)) as $role) {
+      if ($role->isAdmin()) {
+        return TRUE;
+      }
     }
     foreach (self::BACK_OFFICE_PERMISSIONS as $permission) {
       if ($account->hasPermission($permission)) {
