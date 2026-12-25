@@ -17,7 +17,11 @@ services:
 
   void_admin_2fa.enrolment:
     class: Drupal\void_admin_2fa\Enrolment
-    arguments: ['@user.data', '@void_admin_2fa.policy', '@datetime.time', '@request_stack', '@logger.channel.void_admin_2fa', '@?persistent_login.token_manager']
+    arguments: ['@user.data', '@void_admin_2fa.policy', '@datetime.time', '@request_stack', '@logger.channel.void_admin_2fa', '@session_manager', '@?persistent_login.token_manager']
+
+  void_admin_2fa.verified_session:
+    class: Drupal\void_admin_2fa\VerifiedSession
+    arguments: ['@request_stack', '@void_admin_2fa.enrolment']
 
   void_admin_2fa.sensitive_routes:
     class: Drupal\void_admin_2fa\SensitiveRoutes
@@ -25,13 +29,13 @@ services:
 
   void_admin_2fa.login_guard:
     class: Drupal\void_admin_2fa\EventSubscriber\LoginGuard
-    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@date.formatter', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa', '@authentication_collector', '@current_user']
+    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@date.formatter', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa', '@current_user', '@void_admin_2fa.verified_session', '@request_stack', '@module_handler']
     tags:
       - { name: event_subscriber }
 
   void_admin_2fa.enrollment_subscriber:
     class: Drupal\void_admin_2fa\EventSubscriber\EnrollmentSubscriber
-    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@void_admin_2fa.sensitive_routes', '@current_user', '@entity_type.manager', '@messenger', '@main_content_renderer.html', '@current_route_match']
+    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@void_admin_2fa.sensitive_routes', '@current_user', '@entity_type.manager', '@messenger', '@main_content_renderer.html', '@current_route_match', '@void_admin_2fa.verified_session']
     tags:
       - { name: event_subscriber }
 

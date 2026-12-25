@@ -14,7 +14,9 @@ use Symfony\Component\Routing\Route;
  * - it requires a permission declared with "restrict access: TRUE" (core and
  *   contrib permission metadata), or
  * - it administers accounts, roles, permissions, modules, configuration or
- *   themes (route names and path prefixes below).
+ *   themes (route names and path prefixes below), or
+ * - it serves accounts or roles through an API (JSON:API, REST) or checks
+ *   an access on an account or a role entity (except the own account page).
  */
 class SensitiveRoutes {
 
@@ -41,7 +43,16 @@ class SensitiveRoutes {
     'system.modules_',
     'system.theme',
     'config.',
+    'jsonapi.user--',
+    'jsonapi.user_role--',
+    'rest.entity.user.',
+    'rest.entity.user_role.',
   ];
+
+  /**
+   * Entity types whose access requirements make a route sensitive.
+   */
+  public const ENTITY_TYPES = ['user', 'user_role'];
 
   /**
    * Routes open in spite of the prefixes above (own pages of the module).
@@ -76,7 +87,23 @@ class SensitiveRoutes {
         return TRUE;
       }
     }
-    return (bool) array_intersect($this->routePermissions($route), $this->restrictedPermissions());
+    return $this->checksEntityAccess($route)
+      || (bool) array_intersect($this->routePermissions($route), $this->restrictedPermissions());
+  }
+
+  /**
+   * Whether the route checks an access on an account or a role entity.
+   *
+   * _entity_access: "user.update"; _entity_create_access: "user".
+   */
+  protected function checksEntityAccess(Route $route): bool {
+    foreach (['_entity_access', '_entity_create_access'] as $requirement) {
+      $value = $route->getRequirement($requirement);
+      if ($value !== NULL && in_array(explode('.', explode(':', $value)[0])[0], self::ENTITY_TYPES, TRUE)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**
