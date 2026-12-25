@@ -12,7 +12,11 @@
         "drupal/encrypt": "^3.4",
         "drupal/real_aes": "^2.8"
     },
+    "require-dev": {
+        "drupal/persistent_login": "^2.3"
+    },
     "suggest": {
-        "drush/drush": "Drush 12.5+ or 13: drush void-admin-2fa:recovery-link"
+        "drush/drush": "Drush 12.5+ or 13: drush void-admin-2fa:recovery-link",
+        "drupal/persistent_login": "Supported: \"remember me\" tokens of 2FA accounts are deleted at enrolment, reset and recovery"
     }
 }

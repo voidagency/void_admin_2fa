@@ -17,7 +17,7 @@ services:
 
   void_admin_2fa.enrolment:
     class: Drupal\void_admin_2fa\Enrolment
-    arguments: ['@user.data', '@void_admin_2fa.policy', '@datetime.time', '@request_stack', '@logger.channel.void_admin_2fa']
+    arguments: ['@user.data', '@void_admin_2fa.policy', '@datetime.time', '@request_stack', '@logger.channel.void_admin_2fa', '@?persistent_login.token_manager']
 
   void_admin_2fa.sensitive_routes:
     class: Drupal\void_admin_2fa\SensitiveRoutes
@@ -25,7 +25,7 @@ services:
 
   void_admin_2fa.login_guard:
     class: Drupal\void_admin_2fa\EventSubscriber\LoginGuard
-    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@date.formatter', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa']
+    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@date.formatter', '@current_route_match', '@messenger', '@logger.channel.void_admin_2fa', '@authentication_collector', '@current_user']
     tags:
       - { name: event_subscriber }
 

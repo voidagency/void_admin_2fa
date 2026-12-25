@@ -68,6 +68,12 @@ qui ne passent pas par le second facteur.
   compte soumis reçoit le lien de réinitialisation du cœur (pris en charge
   par TFA) au lieu d'un lien vers le front-end.
 - **symfony_mailer** : même traitement du mail de réinitialisation.
+- **persistent_login** (« se souvenir de moi ») : une session d'un compte
+  soumis rouverte par le cookie de Persistent Login est fermée, comme une
+  connexion qui ne passe pas par TFA (le formulaire du code n'a pas de case
+  « se souvenir de moi ») ; elle ne compte pas de connexion de grâce. Les
+  jetons du compte sont supprimés à l'enrôlement, à la remise à zéro et à
+  l'utilisation d'un lien de récupération.
 
 ## Installation
 

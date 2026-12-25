@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\void_admin_2fa\EventSubscriber;
 
+use Drupal\Core\Authentication\AuthenticationCollectorInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
@@ -30,6 +32,13 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * form (marked by a submit handler, whatever the route that shows them) or
  * its one-time login controller. Any other login (the core form on another
  * route, login token links, SSO, Face ID...) is closed at once.
+ *
+ * Some authentication providers open a session without
+ * user_login_finalize(): Persistent Login ("remember me") restores the
+ * session from its cookie. Such a session of a 2FA account is closed the
+ * same way: the code form of tfa has no "remember me", so a token held by a
+ * 2FA account was not created by a login through tfa (grace, account that
+ * got its role later, token left from before).
  */
 class LoginGuard implements EventSubscriberInterface {
 
@@ -55,6 +64,16 @@ class LoginGuard implements EventSubscriberInterface {
    */
   protected string $reason = '';
 
+  /**
+   * Authentication provider that restores a session from its own cookie.
+   */
+  public const RESTORING_PROVIDERS = ['persistent_login'];
+
+  /**
+   * Provider that authenticates the current request, when it restores one.
+   */
+  protected ?string $restoringProvider = NULL;
+
   public function __construct(
     protected TwoFactorPolicy $policy,
     protected Enrolment $enrolment,
@@ -62,6 +81,8 @@ class LoginGuard implements EventSubscriberInterface {
     protected RouteMatchInterface $routeMatch,
     protected MessengerInterface $messenger,
     protected LoggerInterface $logger,
+    protected AuthenticationCollectorInterface $authCollector,
+    protected AccountInterface $currentUser,
   ) {}
 
   /**
@@ -151,7 +172,7 @@ class LoginGuard implements EventSubscriberInterface {
   /**
    * Logs out the account that has just logged in.
    */
-  protected function refuse(UserInterface $account, string $reason): void {
+  protected function refuse(AccountInterface $account, string $reason): void {
     $this->logger->warning('Login of @name refused: two-factor authentication is required and the login did not go through it (@reason).', [
       '@name' => $account->getAccountName(),
       '@reason' => $reason,
@@ -170,6 +191,38 @@ class LoginGuard implements EventSubscriberInterface {
       $this->recoveryLogin = FALSE;
       $this->refused = FALSE;
       $this->reason = '';
+      $this->restoringProvider = NULL;
+    }
+  }
+
+  /**
+   * Notes whether a provider will restore a session, before authentication.
+   *
+   * Same rule as the authentication manager: the first provider that
+   * applies. Checked before: once the session is restored, Persistent Login
+   * no longer applies.
+   */
+  public function onBeforeAuthentication(RequestEvent $event): void {
+    if (!$event->isMainRequest()) {
+      return;
+    }
+    foreach ($this->authCollector->getSortedProviders() as $provider_id => $provider) {
+      if ($provider->applies($event->getRequest())) {
+        $this->restoringProvider = in_array($provider_id, self::RESTORING_PROVIDERS, TRUE) ? (string) $provider_id : NULL;
+        return;
+      }
+    }
+  }
+
+  /**
+   * Closes a session of a 2FA account restored by such a provider.
+   */
+  public function onAuthenticated(RequestEvent $event): void {
+    if ($this->restoringProvider === NULL || !$event->isMainRequest()) {
+      return;
+    }
+    if ($this->policy->isRequired($this->currentUser)) {
+      $this->refuse($this->currentUser, $this->restoringProvider);
     }
   }
 
@@ -205,9 +258,14 @@ class LoginGuard implements EventSubscriberInterface {
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    // Before the response is cached or the session saved.
+    // Around the authentication (AuthenticationSubscriber, 300). Response:
+    // before the response is cached or the session saved.
     return [
-      KernelEvents::REQUEST => ['onRequest', 1000],
+      KernelEvents::REQUEST => [
+        ['onRequest', 1000],
+        ['onBeforeAuthentication', 301],
+        ['onAuthenticated', 299],
+      ],
       KernelEvents::RESPONSE => ['onResponse', 100],
     ];
   }

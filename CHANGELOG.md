@@ -3,6 +3,18 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 [SemVer](https://semver.org/lang/fr/).
 
+## [Unreleased]
+
+### Corrigé
+- Intégration de Persistent Login (« se souvenir de moi ») : les sessions
+  rouvertes par son cookie suivent les mêmes règles que les connexions
+  interactives. Pour un compte soumis, la session rouverte est fermée et
+  renvoyée au formulaire de connexion (le formulaire du code de TFA n'a pas
+  de case « se souvenir de moi ») ; elle ne compte pas de connexion de grâce.
+  Les jetons Persistent Login du compte sont supprimés à l'enrôlement, à la
+  remise à zéro du second facteur et à l'utilisation d'un lien de
+  récupération. Sans Persistent Login, rien ne change.
+
 ## [1.0.0-beta1] - 2026-12-25
 
 ### Ajouté

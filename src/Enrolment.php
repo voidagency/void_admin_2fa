@@ -9,6 +9,7 @@ use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
+use Drupal\persistent_login\TokenManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use Psr\Log\LoggerInterface;
@@ -30,6 +31,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * No mail: every event is logged (channel void_admin_2fa) with the account,
  * the author, the time and the IP address.
+ *
+ * With Persistent Login, the "remember me" tokens of the account are deleted
+ * at enrolment, at a reset and when a recovery link is used.
  */
 class Enrolment {
 
@@ -46,6 +50,7 @@ class Enrolment {
     protected TimeInterface $time,
     protected RequestStack $requestStack,
     protected LoggerInterface $logger,
+    protected ?TokenManager $persistentLoginTokens = NULL,
   ) {}
 
   /**
@@ -90,6 +95,7 @@ class Enrolment {
     $this->set($uid, 'seed', $created);
     $this->set($uid, 'last_enrolled', $now);
     $this->userData->delete('void_admin_2fa', (int) $uid, 'recovery_session');
+    $this->clearPersistentLogins($account);
     $this->log('notice', $first ? 'First enrolment of @name' : 'New enrolment of @name', $account, $author ?? $account);
   }
 
@@ -216,6 +222,7 @@ class Enrolment {
     $now = $this->time->getRequestTime();
     $this->set($account->id(), 'recovery_session', $now);
     $this->set($account->id(), 'last_recovery', $now);
+    $this->clearPersistentLogins($account);
     $this->log('warning', 'Recovery link of @name used (issued by @issuer)', $account, $account, ['@issuer' => is_array($recovery) ? $recovery['author'] : '?']);
   }
 
@@ -223,7 +230,11 @@ class Enrolment {
    * Logs a reset of the second factor made with the tfa form.
    */
   public function recordReset(UserInterface $account, ?AccountInterface $author): void {
-    if ($this->get($account->id(), 'seed') !== NULL && !$this->isActive($account->id())) {
+    if ($this->isActive($account->id())) {
+      return;
+    }
+    $this->clearPersistentLogins($account);
+    if ($this->get($account->id(), 'seed') !== NULL) {
       $this->userData->delete('void_admin_2fa', (int) $account->id(), 'seed');
       $this->log('warning', 'Second factor of @name reset', $account, $author);
     }
@@ -239,6 +250,7 @@ class Enrolment {
   public function detectReset(UserInterface $account): void {
     if ($this->get($account->id(), 'seed') !== NULL && !$this->isActive($account->id())) {
       $this->userData->delete('void_admin_2fa', (int) $account->id(), 'seed');
+      $this->clearPersistentLogins($account);
       $this->logger->warning('Second factor of @name (uid @uid) found reset (drush tfa:reset-user or other tool), noticed at @time from @ip.', [
         '@name' => $account->getAccountName(),
         '@uid' => $account->id(),
@@ -246,6 +258,13 @@ class Enrolment {
         '@ip' => $this->requestStack->getCurrentRequest()?->getClientIp() ?? 'cli',
       ]);
     }
+  }
+
+  /**
+   * Deletes the Persistent Login tokens of the account, if installed.
+   */
+  protected function clearPersistentLogins(UserInterface $account): void {
+    $this->persistentLoginTokens?->clearUsersTokens($account);
   }
 
   /**
