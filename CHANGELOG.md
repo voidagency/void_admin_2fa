@@ -56,6 +56,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   (`drush updatedb`) ; une surcharge `$config['tfa.settings']` dans
   `settings.php` passe toujours avant.
 
+- Traductions française et arabe complètes : toutes les chaînes du module,
+  les chaînes de TFA affichées pendant la connexion, l'enrôlement, les codes
+  de secours et la remise à zéro, la configuration de TFA (mails, texte
+  d'aide) ; pluriels arabes à six formes. Import automatique par locale à
+  l'installation du module ou à l'ajout de la langue, quel que soit le
+  dossier du module. Sites déjà installés : `drush locale:check` puis
+  `drush locale:update`.
+- Texte d'aide de TFA (`help_text`) : celui de TFA, traduit par locale, au
+  lieu d'un texte français pour toutes les langues ; une mise à jour
+  (`drush updatedb`) le rétablit sur les sites déjà installés.
+
 ### Corrigé
 - Accès sensible refusé pendant la grâce : la page 403 dit pourquoi et donne
   le lien de configuration de la double authentification et celui de la page

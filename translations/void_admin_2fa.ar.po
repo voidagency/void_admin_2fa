@@ -7,14 +7,56 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=((n==0)?0:((n==1)?1:((n==2)?2:((((n%100)>=3)&&((n%100)<=10))?3:((((n%100)>=11)&&((n%100)<=99))?4:5)))));\n"
 
-msgid "Two-factor authentication"
-msgstr "المصادقة الثنائية"
+msgid "Two-factor authentication key"
+msgstr "مفتاح المصادقة الثنائية"
+
+msgid "Missing or invalid"
+msgstr "مفقود أو غير صالح"
+
+msgid "Available"
+msgstr "متاح"
+
+msgid "@problem Generate a key with <code>openssl rand -base64 32</code> and set it in the <code>@var</code> environment variable of the web server, PHP-FPM and Drush (or in the file named by <code>$settings['void_admin_2fa']['key_file']</code>). See the README of the module."
+msgstr "@problem أنشئ مفتاحًا باستخدام <code>openssl rand -base64 32</code> وضعه في متغير البيئة <code>@var</code> لخادم الويب وPHP-FPM وDrush (أو في الملف المحدد في <code>$settings['void_admin_2fa']['key_file']</code>). راجع ملف README الخاص بالوحدة."
+
+msgid "The key is not 32 bytes (256 bits) once base64-decoded."
+msgstr "لا يبلغ طول المفتاح 32 بايت (256 بت) بعد فك ترميز base64."
+
+msgid "No key: administration accounts cannot log in."
+msgstr "لا يوجد مفتاح: لا يمكن لحسابات الإدارة تسجيل الدخول."
+
+msgid "Two-factor authentication roles"
+msgstr "الأدوار الخاضعة للمصادقة الثنائية"
+
+msgid "Exempt service accounts: @exempt. Before enrolment: @logins logins within @days days."
+msgstr "حسابات الخدمة المعفاة: @exempt. قبل التسجيل: @logins عمليات تسجيل دخول خلال @days أيام."
+
+msgid "Two-factor authentication: ignored roles"
+msgstr "المصادقة الثنائية: أدوار مُتجاهَلة"
+
+msgid "These roles are listed in the settings but have no effect: plain authenticated users stay out of two-factor authentication."
+msgstr "هذه الأدوار مدرجة في الإعدادات لكن لا أثر لها: يبقى المستخدمون المصادَق عليهم العاديون خارج المصادقة الثنائية."
+
+msgid "Two-factor authentication: roles to review"
+msgstr "المصادقة الثنائية: أدوار للمراجعة"
+
+msgid "Not subject to two-factor authentication, but with a restricted or administration permission. Add them to required_roles if they are back-office roles."
+msgstr "غير خاضعة للمصادقة الثنائية، لكنها تملك صلاحية مقيّدة أو إدارية. أضفها إلى required_roles إذا كانت أدوارًا للوحة الإدارة."
+
+msgid "Two-factor authentication exemptions"
+msgstr "الإعفاءات من المصادقة الثنائية"
+
+msgid "These accounts are listed in exempt_accounts but have a back-office access: they stay subject to two-factor authentication. Only service accounts without back-office access can be exempt."
+msgstr "هذه الحسابات مدرجة في exempt_accounts لكنها تملك وصولًا إلى لوحة الإدارة: تبقى خاضعة للمصادقة الثنائية. لا يمكن إعفاء سوى حسابات الخدمة التي لا تملك وصولًا إلى لوحة الإدارة."
 
 msgid "Administration accounts of this site are protected by two-factor authentication: after your password, you enter a 6-digit code shown by an application on your phone. The code changes every 30 seconds."
 msgstr "حسابات الإدارة في هذا الموقع محمية بالمصادقة الثنائية: بعد كلمة المرور، تُدخل رمزًا من 6 أرقام يعرضه تطبيق على هاتفك. يتغير الرمز كل 30 ثانية."
 
 msgid "1. Install an authenticator application"
 msgstr "1. ثبّت تطبيق مصادقة"
+
+msgid "Any TOTP-compatible application works (6-digit codes renewed every 30 seconds), including a password manager that can generate these codes. Well-known examples:"
+msgstr "يعمل أي تطبيق متوافق مع TOTP (رموز من 6 أرقام تتجدد كل 30 ثانية)، بما في ذلك مدير كلمات مرور قادر على توليد هذه الرموز. أمثلة معروفة:"
 
 msgid "Google Play (Android)"
 msgstr "Google Play (أندرويد)"
@@ -25,9 +67,6 @@ msgstr "App Store (آيفون)"
 msgid "2. Link the application to your account"
 msgstr "2. اربط التطبيق بحسابك"
 
-msgid "Log in with your username and password, then open the <a href=\"@setup_url\">two-factor authentication page</a> of your account."
-msgstr "سجّل الدخول باسم المستخدم وكلمة المرور، ثم افتح <a href=\"@setup_url\">صفحة المصادقة الثنائية</a> في حسابك."
-
 msgid "Enter your password again, then scan the QR code with the application."
 msgstr "أدخل كلمة المرور مرة أخرى، ثم امسح رمز QR بالتطبيق."
 
@@ -36,6 +75,12 @@ msgstr "أدخل الرمز المكوّن من 6 أرقام الذي يعرضه
 
 msgid "3. Keep your recovery codes"
 msgstr "3. احتفظ برموز الاسترداد"
+
+msgid "After the setup, generate your recovery codes from the two-factor authentication page of your account. Each code works once, instead of the application code."
+msgstr "بعد الإعداد، أنشئ رموز الاسترداد من صفحة المصادقة الثنائية في حسابك. يُستخدم كل رمز مرة واحدة بدلًا من رمز التطبيق."
+
+msgid "Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again."
+msgstr "احفظ هذه الرموز الآن، في مدير كلمات المرور أو على ورقة محفوظة في مكان آمن. يُستخدم كل رمز مرة واحدة فقط. بدونها، إذا فقدت هاتفك، لن يتمكن من إعادة وصولك سوى أحد المسؤولين."
 
 msgid "4. Log in"
 msgstr "4. سجّل الدخول"
@@ -49,38 +94,29 @@ msgstr "هاتف مفقود أو مُستبدَل"
 msgid "Log in with a recovery code, then set up the application again on your new phone."
 msgstr "سجّل الدخول برمز استرداد، ثم أعد إعداد التطبيق على هاتفك الجديد."
 
-msgid "Without a recovery code, contact @contact: an administrator will reset your second factor after checking your identity."
-msgstr "بدون رمز استرداد، اتصل بـ @contact: سيعيد أحد المسؤولين تعيين العامل الثاني بعد التحقق من هويتك."
+msgid "Without a recovery code, an administrator checks your identity, resets your second factor and hands you a recovery link: it works once, for a limited time, and only opens the setup of the application."
+msgstr "بدون رمز استرداد، يتحقق أحد المسؤولين من هويتك ويعيد تعيين العامل الثاني ويسلّمك رابط استرداد: يعمل مرة واحدة ولمدة محدودة، ولا يفتح سوى إعداد التطبيق."
 
 msgid "Without a recovery code, contact the administrator of the site: they will reset your second factor after checking your identity."
 msgstr "بدون رمز استرداد، اتصل بمسؤول الموقع: سيعيد تعيين العامل الثاني بعد التحقق من هويتك."
 
-msgid "Help: how to set up and use two-factor authentication"
-msgstr "مساعدة: كيفية إعداد واستخدام المصادقة الثنائية"
+msgid "Log in with your username and password, then open the <a href=\"@setup_url\">two-factor authentication page</a> of your account."
+msgstr "سجّل الدخول باسم المستخدم وكلمة المرور، ثم افتح <a href=\"@setup_url\">صفحة المصادقة الثنائية</a> في حسابك."
 
-msgid "Your account requires two-factor authentication. Set up an authenticator application to continue."
-msgstr "يتطلب حسابك المصادقة الثنائية. أعدّ تطبيق مصادقة للمتابعة."
+msgid "Without a recovery code, contact @contact: an administrator will reset your second factor after checking your identity."
+msgstr "بدون رمز استرداد، اتصل بـ @contact: سيعيد أحد المسؤولين تعيين العامل الثاني بعد التحقق من هويتك."
 
-msgid "This account requires two-factor authentication. Log in with the form below."
-msgstr "يتطلب هذا الحساب المصادقة الثنائية. سجّل الدخول بالنموذج أدناه."
+msgid "Issue a recovery link for %name?"
+msgstr "إصدار رابط استرداد لـ %name؟"
 
-msgid "Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it."
-msgstr "المصادقة الثنائية غير متاحة: مفتاح التشفير الخاص بها مفقود. لا يمكن لحسابات الإدارة تسجيل الدخول حتى يستعيده الفريق التقني."
+msgid "Check the identity of the owner first. The link can be used once, for a limited time, and only opens the setup of the second factor. Hand it over yourself: it is not sent by mail."
+msgstr "تحقّق أولًا من هوية صاحب الحساب. يمكن استخدام الرابط مرة واحدة ولمدة محدودة، ولا يفتح سوى إعداد العامل الثاني. سلّمه بنفسك: لا يُرسَل بالبريد الإلكتروني."
+
+msgid "Recovery link, to hand over to the owner: @url"
+msgstr "رابط الاسترداد، لتسليمه إلى صاحب الحساب: @url"
 
 msgid "Two-factor authentication is not available: the encryption key has changed since your application was set up. Contact the technical team."
 msgstr "المصادقة الثنائية غير متاحة: تغيّر مفتاح التشفير منذ إعداد تطبيقك. اتصل بالفريق التقني."
-
-msgid "Any TOTP-compatible application works (6-digit codes renewed every 30 seconds), including a password manager that can generate these codes. Well-known examples:"
-msgstr "يعمل أي تطبيق متوافق مع TOTP (رموز من 6 أرقام تتجدد كل 30 ثانية)، بما في ذلك مدير كلمات مرور قادر على توليد هذه الرموز. أمثلة معروفة:"
-
-msgid "After the setup, generate your recovery codes from the two-factor authentication page of your account. Each code works once, instead of the application code."
-msgstr "بعد الإعداد، أنشئ رموز الاسترداد من صفحة المصادقة الثنائية في حسابك. يُستخدم كل رمز مرة واحدة بدلًا من رمز التطبيق."
-
-msgid "Save these codes now, in a password manager or on paper kept in a safe place. Each code works once. Without them, if you lose your phone, only an administrator can give you access again."
-msgstr "احفظ هذه الرموز الآن، في مدير كلمات المرور أو على ورقة محفوظة في مكان آمن. يُستخدم كل رمز مرة واحدة فقط. بدونها، إذا فقدت هاتفك، لن يتمكن من إعادة وصولك سوى أحد المسؤولين."
-
-msgid "Without a recovery code, an administrator checks your identity, resets your second factor and hands you a recovery link: it works once, for a limited time, and only opens the setup of the application."
-msgstr "بدون رمز استرداد، يتحقق أحد المسؤولين من هويتك ويعيد تعيين العامل الثاني ويسلّمك رابط استرداد: يعمل مرة واحدة ولمدة محدودة، ولا يفتح سوى إعداد التطبيق."
 
 msgid "I have saved my recovery codes"
 msgstr "لقد حفظت رموز الاسترداد"
@@ -97,29 +133,11 @@ msgstr "رموز الاسترداد المتبقية: @count."
 msgid "Generate new recovery codes (the current ones will stop working)"
 msgstr "إنشاء رموز استرداد جديدة (ستتوقف الرموز الحالية عن العمل)"
 
-msgid "Two-factor authentication required"
-msgstr "المصادقة الثنائية مطلوبة"
+msgid "Help: how to set up and use two-factor authentication"
+msgstr "مساعدة: كيفية إعداد واستخدام المصادقة الثنائية"
 
-msgid "Your role requires two-factor authentication. This page stays closed until you set it up."
-msgstr "يتطلب دورك المصادقة الثنائية. تبقى هذه الصفحة مغلقة إلى أن تُعدّها."
-
-msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
-msgstr "تمت إعادة تعيين المصادقة الثنائية. اطلب من أحد المسؤولين رابط استرداد لإعدادها من جديد."
-
-msgid "The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link."
-msgstr "انتهت المهلة المسموح بها لإعداد المصادقة الثنائية. اطلب رابط استرداد من أحد المسؤولين."
-
-msgid "Two-factor authentication set up on @date."
-msgstr "تم إعداد المصادقة الثنائية في @date."
-
-msgid "Last recovery link used on @date. If it was not you, contact @contact."
-msgstr "آخر رابط استرداد استُخدم في @date. إذا لم تكن أنت، اتصل بـ @contact."
-
-msgid "the administrator of the site"
-msgstr "مسؤول الموقع"
-
-msgid "Two-factor authentication recovery"
-msgstr "استرداد المصادقة الثنائية"
+msgid "These settings are imposed by the void_admin_2fa module: enabled, required roles, validation plugins (TOTP and recovery codes), logins before enrolment, no trusted browser, encryption profile. Changing them here has no effect; use $settings['void_admin_2fa'] in settings.php."
+msgstr "هذه الإعدادات مفروضة من الوحدة void_admin_2fa: التفعيل، والأدوار المطلوبة، وطرق التحقق (TOTP ورموز الاسترداد)، وعمليات تسجيل الدخول قبل التسجيل، وعدم وجود متصفح موثوق، وملف التشفير. لا أثر لتغييرها هنا؛ استخدم $settings['void_admin_2fa'] في settings.php."
 
 msgid "This one-use link opens the setup of your two-factor authentication. You will need your password and your phone."
 msgstr "يفتح هذا الرابط ذو الاستخدام الواحد إعداد المصادقة الثنائية. ستحتاج إلى كلمة المرور وهاتفك."
@@ -133,5 +151,323 @@ msgstr "انتهت صلاحية رابط الاسترداد هذا. اطلب ر�
 msgid "This recovery link is not valid or was already used. Ask an administrator for a new one."
 msgstr "رابط الاسترداد هذا غير صالح أو استُخدم من قبل. اطلب رابطًا جديدًا من أحد المسؤولين."
 
+msgid "Two-factor authentication"
+msgstr "المصادقة الثنائية"
+
+msgid "Two-factor authentication set up on @date."
+msgstr "تم إعداد المصادقة الثنائية في @date."
+
+msgid "Last recovery link used on @date. If it was not you, contact @contact."
+msgstr "آخر رابط استرداد استُخدم في @date. إذا لم تكن أنت، اتصل بـ @contact."
+
+msgid "the administrator of the site"
+msgstr "مسؤول الموقع"
+
+msgid "Two-factor authentication is not available: its encryption key is missing. Administration accounts cannot log in until the technical team restores it."
+msgstr "المصادقة الثنائية غير متاحة: مفتاح التشفير الخاص بها مفقود. لا يمكن لحسابات الإدارة تسجيل الدخول حتى يستعيده الفريق التقني."
+
+msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
+msgstr "تمت إعادة تعيين المصادقة الثنائية. اطلب من أحد المسؤولين رابط استرداد لإعدادها من جديد."
+
+msgid "The time allowed to set up two-factor authentication is over. Ask an administrator for a recovery link."
+msgstr "انتهت المهلة المسموح بها لإعداد المصادقة الثنائية. اطلب رابط استرداد من أحد المسؤولين."
+
+msgid "This account requires two-factor authentication. Log in with the form below."
+msgstr "يتطلب هذا الحساب المصادقة الثنائية. سجّل الدخول بالنموذج أدناه."
+
+msgid "Two-factor authentication required"
+msgstr "المصادقة الثنائية مطلوبة"
+
+msgid "Your role requires two-factor authentication. This page stays closed until you set it up."
+msgstr "يتطلب دورك المصادقة الثنائية. تبقى هذه الصفحة مغلقة إلى أن تُعدّها."
+
+msgid "Your account requires two-factor authentication. Set up an authenticator application to continue."
+msgstr "يتطلب حسابك المصادقة الثنائية. أعدّ تطبيق مصادقة للمتابعة."
+
+msgid "Mandatory two-factor authentication for the back-office roles. See the <a href=\":url\">help page for users</a>."
+msgstr "المصادقة الثنائية إلزامية لأدوار لوحة الإدارة. راجع <a href=\":url\">صفحة المساعدة للمستخدمين</a>."
+
+msgid "2FA recovery link"
+msgstr "رابط استرداد المصادقة الثنائية"
+
 msgid "Set up two-factor authentication before changing your e-mail address."
 msgstr "أعدّ المصادقة الثنائية قبل تغيير بريدك الإلكتروني."
+
+msgid "No valid key: administration accounts will not be able to log in. Generate a key with <code>openssl rand -base64 32</code> and set it in the <code>TFA_ENCRYPTION_KEY</code> environment variable (see the README of the module)."
+msgstr "لا يوجد مفتاح صالح: لن تتمكن حسابات الإدارة من تسجيل الدخول. أنشئ مفتاحًا باستخدام <code>openssl rand -base64 32</code> وضعه في متغير البيئة <code>TFA_ENCRYPTION_KEY</code> (راجع ملف README الخاص بالوحدة)."
+
+msgid "Two-factor authentication recovery"
+msgstr "استرداد المصادقة الثنائية"
+
+msgid "Two-factor authentication recovery link"
+msgstr "رابط استرداد المصادقة الثنائية"
+
+msgid "Mandatory two-factor authentication (TOTP) for chosen roles, on top of TFA."
+msgstr "مصادقة ثنائية (TOTP) إلزامية لأدوار مختارة، مبنية على وحدة TFA."
+
+# Strings of the tfa module shown along the two-factor authentication
+# flow of this module, and the configuration of tfa (tfa.settings).
+
+msgid "Two-Factor Authentication"
+msgstr "المصادقة الثنائية"
+
+msgid "User Logon"
+msgstr "تسجيل الدخول"
+
+msgid "TFA"
+msgstr "المصادقة الثنائية"
+
+msgid "TFA setup"
+msgstr "إعداد المصادقة الثنائية"
+
+msgid "TFA disable"
+msgstr "تعطيل المصادقة الثنائية"
+
+msgid "Application verification code"
+msgstr "رمز التحقق من التطبيق"
+
+msgid "Verification code is application generated and @length digits long."
+msgstr "يولّد التطبيق رمز التحقق، ويتكوّن من @length أرقام."
+
+msgid "Can't access your account? Use one of your recovery codes."
+msgstr "لا يمكنك الوصول إلى حسابك؟ استخدم أحد رموز الاسترداد."
+
+msgid "Verify"
+msgstr "تحقّق"
+
+msgid "Invalid application code. Please try again."
+msgstr "رمز التطبيق غير صالح. يُرجى المحاولة مرة أخرى."
+
+msgid "Invalid code, it was recently used for a login. Please try a new code."
+msgstr "رمز غير صالح، فقد استُخدم مؤخرًا لتسجيل الدخول. يُرجى تجربة رمز جديد."
+
+msgid "Enter one of your recovery codes"
+msgstr "أدخل أحد رموز الاسترداد"
+
+msgid "Recovery codes were generated when you first set up TFA. Format: XXX XXX XXX"
+msgstr "أُنشئت رموز الاسترداد عند إعدادك المصادقة الثنائية أول مرة. الصيغة: XXX XXX XXX"
+
+msgid "You have no unused codes available."
+msgstr "لم يعد لديك أي رمز غير مستخدَم."
+
+msgid "Invalid recovery code."
+msgstr "رمز استرداد غير صالح."
+
+msgid "Having Trouble?"
+msgstr "هل تواجه مشكلة؟"
+
+msgid "Try one of your other enabled validation methods."
+msgstr "جرّب إحدى طرق التحقق الأخرى المفعّلة لديك."
+
+msgid "TFA Time-based one-time password (TOTP)"
+msgstr "تطبيق المصادقة (رمز TOTP)"
+
+msgid "TFA Recovery Code"
+msgstr "رمز الاسترداد"
+
+msgid "Failed validation limit reached. %limit wrong codes in @interval. Try again later."
+msgstr "تم بلوغ الحد الأقصى للمحاولات: %limit رموز خاطئة خلال @interval. أعد المحاولة لاحقًا."
+
+msgid "An unexpected error occurred attempting to display the TFA Entry form."
+msgstr "حدث خطأ غير متوقع أثناء عرض نموذج إدخال الرمز."
+
+msgid "You have tried to use a one-time login link that has expired. Please request a new one using the form below."
+msgstr "لقد حاولت استخدام رابط دخول لمرة واحدة انتهت صلاحيته. يُرجى طلب رابط جديد باستخدام النموذج أدناه."
+
+msgid "You have just used your one-time login link. It is no longer necessary to use this link to log in. Please change your password."
+msgstr "لقد استخدمت للتو رابط الدخول لمرة واحدة. لم يعد ضروريًا لتسجيل الدخول. يُرجى تغيير كلمة المرور."
+
+msgid "You are required to <a href=\"@link\">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login."
+msgid_plural "You are required to <a href=\"@link\">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login."
+msgstr[0] "يجب عليك <a href=\"@link\">إعداد المصادقة الثنائية</a>. لم تتبق لك أي محاولة. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[1] "يجب عليك <a href=\"@link\">إعداد المصادقة الثنائية</a>. تتبقى لك محاولة واحدة. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[2] "يجب عليك <a href=\"@link\">إعداد المصادقة الثنائية</a>. تتبقى لك محاولتان. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[3] "يجب عليك <a href=\"@link\">إعداد المصادقة الثنائية</a>. تتبقى لك @remaining محاولات. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[4] "يجب عليك <a href=\"@link\">إعداد المصادقة الثنائية</a>. تتبقى لك @remaining محاولة. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[5] "يجب عليك <a href=\"@link\">إعداد المصادقة الثنائية</a>. تتبقى لك @remaining محاولة. بعد ذلك لن تتمكن من تسجيل الدخول."
+
+msgid "You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login."
+msgid_plural "You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login."
+msgstr[0] "يجب عليك إعداد المصادقة الثنائية، لكن حسابك لا يملك الصلاحيات اللازمة. يُرجى التواصل مع أحد المسؤولين. لم تتبق لك أي محاولة. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[1] "يجب عليك إعداد المصادقة الثنائية، لكن حسابك لا يملك الصلاحيات اللازمة. يُرجى التواصل مع أحد المسؤولين. تتبقى لك محاولة واحدة. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[2] "يجب عليك إعداد المصادقة الثنائية، لكن حسابك لا يملك الصلاحيات اللازمة. يُرجى التواصل مع أحد المسؤولين. تتبقى لك محاولتان. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[3] "يجب عليك إعداد المصادقة الثنائية، لكن حسابك لا يملك الصلاحيات اللازمة. يُرجى التواصل مع أحد المسؤولين. تتبقى لك @remaining محاولات. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[4] "يجب عليك إعداد المصادقة الثنائية، لكن حسابك لا يملك الصلاحيات اللازمة. يُرجى التواصل مع أحد المسؤولين. تتبقى لك @remaining محاولة. بعد ذلك لن تتمكن من تسجيل الدخول."
+msgstr[5] "يجب عليك إعداد المصادقة الثنائية، لكن حسابك لا يملك الصلاحيات اللازمة. يُرجى التواصل مع أحد المسؤولين. تتبقى لك @remaining محاولة. بعد ذلك لن تتمكن من تسجيل الدخول."
+
+msgid "Two-factor authentication (TFA) provides\n      additional security for your account. With TFA enabled, you log in to\n      the site with a verification code in addition to your username and\n      password."
+msgstr "توفّر المصادقة الثنائية أمانًا إضافيًا لحسابك: عند تفعيلها، تسجّل الدخول إلى الموقع برمز تحقق إضافةً إلى اسم المستخدم وكلمة المرور."
+
+msgid "Status: <strong>TFA enabled</strong>, set\n          @time. <a href=\":url\">Disable TFA</a>"
+msgstr "الحالة: <strong>المصادقة الثنائية مفعّلة</strong> منذ @time. <a href=\":url\">تعطيل المصادقة الثنائية</a>"
+
+msgid "Status: <strong>TFA enabled</strong>, set @time."
+msgstr "الحالة: <strong>المصادقة الثنائية مفعّلة</strong> منذ @time."
+
+msgid "Status: <strong>TFA disabled</strong>, set @time."
+msgstr "الحالة: <strong>المصادقة الثنائية معطّلة</strong> منذ @time."
+
+msgid "Validation plugins"
+msgstr "طرق التحقق"
+
+msgid "Number of times validation skipped: @skipped of @limit"
+msgstr "عدد مرات تسجيل الدخول دون رمز: @skipped من @limit"
+
+msgid "Reset skip validation attempts"
+msgstr "إعادة تعيين محاولات تسجيل الدخول دون رمز"
+
+msgid "Validation attempts have been reset for user @name."
+msgstr "أُعيد تعيين محاولات تسجيل الدخول دون رمز للمستخدم @name."
+
+msgid "TFA application"
+msgstr "تطبيق المصادقة"
+
+msgid "Generate verification codes from a mobile or desktop application."
+msgstr "ولّد رموز التحقق من تطبيق على الهاتف أو الحاسوب."
+
+msgid "Set up application"
+msgstr "إعداد التطبيق"
+
+msgid "Reset application"
+msgstr "إعادة تعيين التطبيق"
+
+msgid "Validation Plugin: @plugin"
+msgstr "طريقة التحقق: @plugin"
+
+msgid "Install authentication code application on your mobile or desktop device:"
+msgstr "ثبّت تطبيق رموز المصادقة على هاتفك أو حاسوبك:"
+
+msgid "Recovery Codes"
+msgstr "رموز الاسترداد"
+
+msgid "Generate one-time use codes for two-factor login. These are generally used to recover your account in case you lose access to another 2nd-factor device."
+msgstr "أنشئ رموزًا للاستخدام مرة واحدة لتسجيل الدخول بالمصادقة الثنائية. تُستخدم عادةً لاستعادة حسابك إذا فقدت الوصول إلى جهاز العامل الثاني."
+
+msgid "Generate codes"
+msgstr "إنشاء الرموز"
+
+msgid "Reset codes"
+msgstr "تجديد الرموز"
+
+msgid "Show codes"
+msgstr "عرض الرموز"
+
+msgid "Enter your current password to\n        alter TFA settings for account %name."
+msgstr "أدخل كلمة المرور الحالية لتعديل إعدادات المصادقة الثنائية للحساب %name."
+
+msgid "Enter your current password to continue."
+msgstr "أدخل كلمة المرور الحالية للمتابعة."
+
+msgid "Current password"
+msgstr "كلمة المرور الحالية"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Skip"
+msgstr "تخطٍّ"
+
+msgid "Skip and finish"
+msgstr "تخطٍّ وإنهاء"
+
+msgid "plugin"
+msgstr "الطريقة"
+
+msgid "Incorrect password."
+msgstr "كلمة مرور غير صحيحة."
+
+msgid "Setup of @plugin_label canceled."
+msgstr "أُلغي إعداد @plugin_label."
+
+msgid "There was an error during TFA setup. Your settings have not been saved."
+msgstr "حدث خطأ أثناء إعداد المصادقة الثنائية. لم تُحفظ إعداداتك."
+
+msgid "TFA setup complete."
+msgstr "اكتمل إعداد المصادقة الثنائية."
+
+msgid "One setup step remaining."
+msgid_plural "@count TFA setup steps remain."
+msgstr[0] "لا تتبقى أي خطوة إعداد."
+msgstr[1] "تتبقى خطوة إعداد واحدة."
+msgstr[2] "تتبقى خطوتا إعداد."
+msgstr[3] "تتبقى @count خطوات إعداد."
+msgstr[4] "تتبقى @count خطوة إعداد."
+msgstr[5] "تتبقى @count خطوة إعداد."
+
+msgid "The two-factor authentication application will be used during this setup and for generating codes during regular authentication. If the application supports it, scan the QR code below to get the setup code otherwise you can manually enter the text code."
+msgstr "سيُستخدم تطبيق المصادقة الثنائية خلال هذا الإعداد ولتوليد الرموز عند كل تسجيل دخول. امسح رمز QR أدناه بالتطبيق إن كان يدعم ذلك، وإلا فأدخل الرمز النصي يدويًا."
+
+msgid "Enter this code into your two-factor authentication app or scan the QR code below."
+msgstr "أدخل هذا الرمز في تطبيق المصادقة الثنائية أو امسح رمز QR أدناه."
+
+msgid "QR code for TFA setup"
+msgstr "رمز QR لإعداد المصادقة الثنائية"
+
+msgid "A verification code will be generated after you scan the above QR code or manually enter the setup code. The verification code is six digits long."
+msgstr "يُولَّد رمز تحقق بعد مسح رمز QR أعلاه أو إدخال رمز الإعداد يدويًا. يتكوّن رمز التحقق من ستة أرقام."
+
+msgid "Verify and save"
+msgstr "تحقّق واحفظ"
+
+msgid "Application code verified."
+msgstr "تم التحقق من رمز التطبيق."
+
+msgid "Application codes not enabled."
+msgstr "رموز التطبيق غير مفعّلة."
+
+msgid "TFA TOTP Setup"
+msgstr "إعداد تطبيق المصادقة"
+
+msgid "Print or copy these codes and store them somewhere safe before continuing."
+msgstr "اطبع هذه الرموز أو انسخها واحفظها في مكان آمن قبل المتابعة."
+
+msgid "Save codes to account"
+msgstr "حفظ الرموز في الحساب"
+
+msgid "Recovery codes saved."
+msgstr "تم حفظ رموز الاسترداد."
+
+msgid "Recovery codes not saved."
+msgstr "لم تُحفظ رموز الاسترداد."
+
+msgid "TFA Recovery Code Setup"
+msgstr "إعداد رموز الاسترداد"
+
+msgid "Are you sure you want to disable TFA for user %name?"
+msgstr "هل تريد بالتأكيد تعطيل المصادقة الثنائية للمستخدم %name؟"
+
+msgid "TFA settings and data will be lost. %name can re-enable TFA again from their profile."
+msgstr "ستُفقد إعدادات المصادقة الثنائية وبياناتها. يمكن لـ %name إعادة تفعيلها من ملفه الشخصي."
+
+msgid "Confirm your current password"
+msgstr "أكّد كلمة المرور الحالية"
+
+msgid "Disable"
+msgstr "تعطيل"
+
+msgid "TFA disable cancelled."
+msgstr "أُلغي تعطيل المصادقة الثنائية."
+
+msgid "TFA Disable cancelled."
+msgstr "أُلغي تعطيل المصادقة الثنائية."
+
+msgid "TFA has been disabled."
+msgstr "تم تعطيل المصادقة الثنائية."
+
+msgid "Contact support to reset your access"
+msgstr "تواصل مع الدعم لإعادة تعيين وصولك"
+
+msgid "Your [site:name] account now has two-factor authentication"
+msgstr "أصبح حسابك في [site:name] محميًا بالمصادقة الثنائية"
+
+msgid "[user:display-name],\n\nThanks for configuring two-factor authentication on your [site:name] account!\n\nThis additional level of security will help to ensure that only you are able to log in to your account.\n\nIf you ever lose the device you configured, you should act quickly to delete its association with this account.\n\n--\n[site:name] team"
+msgstr "[user:display-name]،\n\nشكرًا لإعدادك المصادقة الثنائية على حسابك في [site:name]!\n\nيساعد هذا المستوى الإضافي من الأمان على ضمان أن تكون وحدك القادر على تسجيل الدخول إلى حسابك.\n\nإذا فقدت الجهاز الذي أعددته، فبادر بسرعة إلى فك ارتباطه بهذا الحساب.\n\n--\nفريق [site:name]"
+
+msgid "Your [site:name] account no longer has two-factor authentication"
+msgstr "لم يعد حسابك في [site:name] محميًا بالمصادقة الثنائية"
+
+msgid "[user:display-name],\n\nTwo-factor authentication has been disabled on your [site:name] account.\n\nIf you did not take this action, please contact a site administrator immediately.\n\n--\n[site:name] team"
+msgstr "[user:display-name]،\n\nتم تعطيل المصادقة الثنائية على حسابك في [site:name].\n\nإذا لم تكن أنت من قام بهذا الإجراء، فتواصل فورًا مع أحد مسؤولي الموقع.\n\n--\nفريق [site:name]"

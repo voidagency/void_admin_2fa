@@ -169,6 +169,26 @@ JSON ou AJAX reçoit un simple 403.
 Restent ouverts le travail courant permis par les autres permissions,
 l'enrôlement, l'aide et la déconnexion.
 
+## Traductions
+
+Le module livre ses traductions française et arabe
+(`translations/void_admin_2fa.fr.po`, `translations/void_admin_2fa.ar.po`) :
+toutes ses chaînes, les chaînes de TFA affichées pendant la connexion,
+l'enrôlement, les codes de secours et la remise à zéro (TFA n'en livre pas),
+ainsi que la configuration de TFA traduite par locale (mails d'activation et
+de désactivation, texte d'aide). Les textes sources sont en anglais : aucun
+fichier anglais n'est livré.
+
+Avec le module locale, l'import est automatique, sans serveur de traduction :
+
+- à l'installation du module sur un site qui a déjà le français ou l'arabe ;
+- à l'ajout d'une de ces langues (interface ou `drush language:add`).
+
+Les fichiers sont trouvés quel que soit le dossier du module. Après une mise
+à jour du module, `drush locale:check` puis `drush locale:update` importent
+les chaînes nouvelles ; une traduction modifiée sur le site (personnalisée)
+est conservée.
+
 ## Téléphone perdu
 
 1. Se connecter avec un code de secours, puis reconfigurer l'application et
