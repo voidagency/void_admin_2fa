@@ -1,8 +1,7 @@
-# Parcours navigateur de void_admin_2fa
+# Tests de bout en bout de void_admin_2fa
 
-Playwright (`@playwright/test` 1.64.1), mêmes conventions que les parcours du
-profil `vactory_starter_kit` : adresse et commande drush par variables,
-aucun secret dans le dépôt.
+Playwright (`@playwright/test` 1.64.1). Adresse du site et commande drush
+passées par variables ; aucun secret dans le dépôt.
 
 ## Lancer
 
@@ -10,7 +9,7 @@ Sur un site où le module est actif (clé `TFA_ENCRYPTION_KEY` en place) :
 
 ```sh
 E2E_BASE_URL=https://site.ddev.site E2E_DRUSH="ddev drush" tests/e2e/run.sh
-# Un seul parcours :
+# Un seul scénario :
 E2E_BASE_URL=… E2E_DRUSH=… tests/e2e/run.sh specs/flood.spec.ts
 ```
 
@@ -26,9 +25,9 @@ QR code) et les codes calculés dans le test (`lib/totp.ts`, RFC 6238). Pas de
 trace ni de vidéo : elles garderaient mots de passe et secrets ; captures
 seulement.
 
-## Parcours
+## Scénarios
 
-| Fichier | Parcours |
+| Fichier | Scénario |
 |---|---|
 | `existing-account.spec.ts` | Compte webmaster jamais enrôlé : grâce (bandeau, 403 sur l'administration, page du compte permise), enrôlement, codes de secours (avertissement, case obligatoire), reconnexion avec code, mauvais code refusé, code de secours accepté une seule fois. |
 | `new-account.spec.ts` | Compte webmaster créé par l'administrateur (`/admin/people/create`), première connexion, enrôlement, reconnexion avec code. |
@@ -36,10 +35,10 @@ seulement.
 | `front-account.spec.ts` | Compte sans rôle soumis : connexion sans code. |
 | `flood.spec.ts` | Flood du cœur sur les mots de passe (seuil `user.flood`) ; flood de tfa sur les codes : blocage du compte au code, depuis un autre navigateur aussi, mot de passe toujours accepté. |
 
-Chaque parcours attend une fenêtre TOTP neuve avant une connexion (tfa refuse
+Chaque scénario attend une fenêtre TOTP neuve avant une connexion (tfa refuse
 un code déjà accepté) : compter 30 à 60 s par connexion.
 
-Le compte administrateur des parcours est enrôlé par `global-setup.ts`. Les
-parcours du profil qui se connectent par `drush uli` avec un compte
-d'administration demandent un code dès que le module est actif : leur compte
-doit être hors des rôles soumis, ou enrôlé avec un secret connu de l'outil.
+Le compte administrateur des scénarios est enrôlé par `global-setup.ts`.
+D'autres suites de tests qui se connectent par `drush uli` avec un compte
+soumis se voient demander un code : leur compte doit être hors des rôles
+soumis, ou enrôlé avec un secret connu de l'outil.

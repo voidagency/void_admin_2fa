@@ -18,7 +18,7 @@ use Drupal\Core\Site\Settings;
  *   not used as a back-office role). Empty: the defaults. administrator is
  *   always subject. anonymous and authenticated have no effect.
  * - exempt_accounts: user names or IDs of service accounts without access
- *   to the back-office (API key of the live edit, imports...). A listed
+ *   to the back-office (API clients, imports...). A listed
  *   account that has a back-office access is not exempt: warning in the log
  *   and in the status report.
  * - grace_logins: logins allowed before enrolment (default 3, 0 for none).
@@ -37,12 +37,9 @@ use Drupal\Core\Site\Settings;
 final class TwoFactorSettings {
 
   /**
-   * Back-office roles shipped by the vactory profile.
+   * Common administration roles, subject by default.
    *
-   * Administrator and webmaster: the roles of the back-office teams.
-   * master and super_administrator: roles shipped by vactory_user with the
-   * widest permissions (above administrator on some sites); left out, they
-   * would be the easiest way around the second factor.
+   * Replaced by required_roles_override; administrator stays subject.
    */
   public const DEFAULT_REQUIRED_ROLES = [
     'administrator',

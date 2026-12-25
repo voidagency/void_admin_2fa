@@ -9,7 +9,7 @@ if (!baseURL) {
 export default defineConfig({
   testDir: './specs',
   globalSetup: './global-setup.ts',
-  // Les parcours attendent parfois la fenêtre TOTP suivante (30 s).
+  // Les scénarios attendent parfois la fenêtre TOTP suivante (30 s).
   timeout: 5 * 60 * 1000,
   expect: { timeout: 30 * 1000 },
   // Un seul navigateur à la fois : comptes, flood et horloge partagés.

@@ -10,8 +10,8 @@ use Drupal\Core\Site\Settings;
 /**
  * Implements hook_mail_alter().
  *
- * Does what vactory_decoupled does with BASE_FRONTEND_URL: the reset link
- * points to the front.
+ * Does what a decoupled setup does with BASE_FRONTEND_URL: the reset link
+ * points to the front-end.
  */
 function void_admin_2fa_test_mail_alter(&$message) {
   $front = Settings::get('BASE_FRONTEND_URL');

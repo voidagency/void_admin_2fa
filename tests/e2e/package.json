@@ -1,7 +1,7 @@
 {
   "name": "void-admin-2fa-e2e",
   "private": true,
-  "description": "Parcours de bout en bout (navigateur) de void_admin_2fa sur un site Drupal.",
+  "description": "End-to-end browser tests of void_admin_2fa on a Drupal site.",
   "scripts": {
     "test": "playwright test"
   },

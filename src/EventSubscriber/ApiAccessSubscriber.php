@@ -21,10 +21,12 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Keeps 2FA accounts away from the logins that have no second factor.
  *
- * - API key header (vactory_api_key_auth) and bearer tokens of external
+ * - API key header (authentication provider api_key_auth) and bearer tokens
+ *   of external
  *   providers (X-Auth-Provider: keycloak, facebook, google) do not
  *   authenticate a 2FA account.
- * - /oauth/one-time-token (vactory_decoupled) gives no token to a 2FA
+ * - a one-time token route (route vactory_decoupled.one_time_token, when a
+ *   module provides it) gives no token to a 2FA
  *   account.
  * - /user/password?_format=json sends no reset mail to a 2FA account: same
  *   empty 200 response as core, so the account status does not leak.
@@ -34,7 +36,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 class ApiAccessSubscriber implements EventSubscriberInterface {
 
   /**
-   * External identity providers of the vactory_decoupled bearer.
+   * External identity providers announced by the X-Auth-Provider header.
    */
   public const EXTERNAL_PROVIDERS = ['keycloak', 'facebook', 'google'];
 

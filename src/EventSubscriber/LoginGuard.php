@@ -28,8 +28,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Every login calls user_login_finalize() then hook_user_login(). A login of
  * a 2FA account is kept only when it went through tfa: its login or code
  * form (marked by a submit handler, whatever the route that shows them) or
- * its one-time login controller. Any other login (the core form shown by the
- * private space, login token links, SSO, Face ID...) is closed at once.
+ * its one-time login controller. Any other login (the core form on another
+ * route, login token links, SSO, Face ID...) is closed at once.
  */
 class LoginGuard implements EventSubscriberInterface {
 

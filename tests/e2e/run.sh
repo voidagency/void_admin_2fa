@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Parcours navigateur de void_admin_2fa contre un site où le module est actif.
+# Tests de bout en bout de void_admin_2fa contre un site où le module est actif.
 #
 #   E2E_BASE_URL=https://site.ddev.site E2E_DRUSH="ddev drush" tests/e2e/run.sh [options de playwright test]
 #

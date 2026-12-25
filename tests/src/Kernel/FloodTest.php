@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\void_admin_2fa\Kernel;
 
-use Drupal\Core\Test\AssertMailTrait;
+use Drupal\user\Event\UserEvents;
+use Drupal\void_admin_2fa_test\EventSubscriber\FloodEventRecorder;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Flood controls around the second factor.
  *
- * - Passwords: flood of core (user.flood, settings of flood_control), and
- *   vactory_flood_control, which reacts to the blocks of core.
+ * - Passwords: flood of core (user.flood), with its block events, the ones
+ *   flood notification modules listen to.
  * - TOTP codes: flood of tfa (tfa.failed_validation), separate.
  *
  * @group void_admin_2fa
@@ -19,29 +20,17 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 class FloodTest extends TwoFactorKernelTestBase {
 
-  use AssertMailTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected ?string $installProfileName = 'vactory_starter_kit';
-
   /**
    * {@inheritdoc}
    */
   protected function beforeModuleInstall(): void {
-    // The test module first: it completes the schema of
-    // vactory_flood_control.settings (two keys missing in the profile).
-    $this->container->get('module_installer')->install(['void_admin_2fa_test', 'flood_control', 'vactory_flood_control']);
-    $this->container = \Drupal::getContainer();
     $this->config('user.flood')->set('user_limit', 3)->set('ip_limit', 50)->save();
   }
 
   /**
    * Wrong passwords: core blocks at its threshold, the 2FA changes nothing.
    *
-   * Vactory_flood_control reacts to that block: it mails the address of its
-   * settings (admin@void.fr by default), even on sites without mail.
+   * Core dispatches its block event, for flood notification modules.
    */
   public function testPasswordFlood(): void {
     for ($i = 0; $i < 3; $i++) {
@@ -51,11 +40,8 @@ class FloodTest extends TwoFactorKernelTestBase {
     $this->assertSame(0, $this->currentUid(), 'Blocked, right password or not.');
     $this->assertStringContainsString('There have been more than 3 failed login attempts for this account', (string) $response->getContent());
 
-    $mails = $this->getMails(['id' => 'vactory_flood_control_vactory_flood_control_mail']);
-    // One mail per check of the blocked account (observed: 4 for one refused
-    // login with D11.4 and flood_control 3.0.1).
-    $this->assertGreaterThanOrEqual(1, count($mails), 'vactory_flood_control mails the block of the account.');
-    $this->assertSame($this->config('vactory_flood_control.settings')->get('emails'), $mails[0]['to']);
+    $events = $this->container->get('state')->get(FloodEventRecorder::STATE, []);
+    $this->assertContains(UserEvents::FLOOD_BLOCKED_USER . ':user.failed_login_user', $events);
 
     // Characterization: a front account has the same flood.
     for ($i = 0; $i < 3; $i++) {
@@ -68,8 +54,8 @@ class FloodTest extends TwoFactorKernelTestBase {
   /**
    * Wrong TOTP codes: tfa blocks the code step of the account (all IPs).
    *
-   * Not the password step, not the IP; no event of core, so nothing from
-   * vactory_flood_control; separate counter.
+   * Not the password step, not the IP; separate counter; no block event of
+   * core, so flood notification modules do not see it.
    */
   public function testCodeFlood(): void {
     $seed = $this->enrol($this->admin);
@@ -90,7 +76,7 @@ class FloodTest extends TwoFactorKernelTestBase {
     // The right code is refused now.
     $this->submitEntryForm($this->admin, $this->totp($seed));
     $this->assertSame(0, $this->currentUid(), 'Blocked after 6 wrong codes.');
-    $this->assertSame([], $this->getMails(), 'No mail: vactory_flood_control does not react to code failures.');
+    $this->assertSame([], $this->container->get('state')->get(FloodEventRecorder::STATE, []), 'No block event of core for codes.');
 
     // The password step still passes (separate counter): it leads to the
     // blocked code step.

@@ -2,7 +2,7 @@ import { chromium, type FullConfig } from '@playwright/test';
 import { account, currentUid, enrol, submitPassword } from './lib/twofa';
 
 /**
- * Enrôle le compte administrateur des parcours (première connexion, grâce,
+ * Enrôle le compte administrateur des scénarios (première connexion, grâce,
  * enrôlement) dans un navigateur sans trace ni vidéo. La session et le secret
  * TOTP passent aux tests par la mémoire du processus, jamais par un fichier.
  */

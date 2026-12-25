@@ -1,0 +1,11 @@
+services:
+  void_admin_2fa_test.api_key_auth:
+    class: Drupal\void_admin_2fa_test\Authentication\TestApiKeyAuth
+    arguments: ['@state', '@entity_type.manager']
+    tags:
+      - { name: authentication_provider, provider_id: api_key_auth, global: FALSE, priority: 36 }
+  void_admin_2fa_test.flood_event_recorder:
+    class: Drupal\void_admin_2fa_test\EventSubscriber\FloodEventRecorder
+    arguments: ['@state']
+    tags:
+      - { name: event_subscriber }

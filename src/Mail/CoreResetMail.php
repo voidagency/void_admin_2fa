@@ -16,15 +16,14 @@ use Drupal\void_admin_2fa\TwoFactorPolicy;
 /**
  * Gives back the core reset link to 2FA accounts in decoupled projects.
  *
- * With BASE_FRONTEND_URL set, vactory_decoupled rebuilds the password reset
- * mail with a link to the front (/account/reset-password), which logs in
- * through /oauth/one-time-token: no second factor, and refused to 2FA
- * accounts by this module. A 2FA account gets the core link instead
- * (user.reset.login, taken over by tfa, which asks for the code).
+ * Decoupled setups (BASE_FRONTEND_URL in settings.php) may rebuild the
+ * password reset mail with a link to the front-end, which logs in without
+ * second factor. A 2FA account gets the core link instead (user.reset.login,
+ * taken over by tfa, which asks for the code).
  *
- * vactory_decoupled builds the link in a token callback, which runs after
+ * Such links are often built in a token callback, which runs after
  * hook_tokens_alter(): the mail is rebuilt in hook_mail_alter() and
- * hook_mailer_build(), after vactory_decoupled (module weight).
+ * hook_mailer_build(), after the other modules.
  */
 class CoreResetMail {
 

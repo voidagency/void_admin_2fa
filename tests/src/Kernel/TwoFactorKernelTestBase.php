@@ -33,11 +33,6 @@ abstract class TwoFactorKernelTestBase extends KernelTestBase {
   ];
 
   /**
-   * Install profile whose modules the test enables, if any.
-   */
-  protected ?string $installProfileName = NULL;
-
-  /**
    * Settings of the module for the test ($settings['void_admin_2fa']).
    */
   protected array $moduleSettings = ['exempt_accounts' => ['technical']];
@@ -48,10 +43,6 @@ abstract class TwoFactorKernelTestBase extends KernelTestBase {
   protected function setUp(): void {
     static::setRandomKey();
     parent::setUp();
-    if ($this->installProfileName) {
-      $this->setInstallProfile($this->installProfileName);
-      $this->container->get('extension.list.module')->reset();
-    }
     $this->setSetting('void_admin_2fa', $this->moduleSettings);
     $this->installEntitySchema('user');
     $this->installSchema('user', ['users_data']);

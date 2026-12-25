@@ -16,7 +16,8 @@ use Drupal\void_admin_2fa\Requirements;
  * Implements hook_install().
  */
 function void_admin_2fa_install($is_syncing) {
-  // After tfa and vactory_decoupled: form alters and mail alters.
+  // After tfa and the other modules: form alters and mail alters (Drupal
+  // 10; Drupal 11 orders the hooks explicitly).
   module_set_weight('void_admin_2fa', 10);
 
   // Stored values: the imposed ones, lists as the enforcement keeps them.
