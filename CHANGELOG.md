@@ -3,7 +3,7 @@
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 [SemVer](https://semver.org/lang/fr/).
 
-## [1.0.0-beta1] - Unreleased
+## [1.0.0-beta1] - 2026-12-25
 
 ### Ajouté
 - Double authentification TOTP (TFA 1.x) obligatoire pour des rôles choisis :
