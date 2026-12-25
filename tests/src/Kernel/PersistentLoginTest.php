@@ -12,6 +12,8 @@ use Drupal\user\UserInterface;
 use Drupal\void_admin_2fa\Form\TfaFormCallbacks;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Sessions restored by Persistent Login ("remember me").
@@ -25,6 +27,11 @@ use Symfony\Component\HttpFoundation\Request;
  */
 #[RunTestsInSeparateProcesses]
 class PersistentLoginTest extends TwoFactorKernelTestBase {
+
+  /**
+   * Session of the last request that came back with the cookie only.
+   */
+  protected ?Session $restoredSession = NULL;
 
   /**
    * {@inheritdoc}
@@ -50,6 +57,7 @@ class PersistentLoginTest extends TwoFactorKernelTestBase {
     $this->assertSame(1, $this->graceCount(), 'No grace login counted.');
     $this->assertCount(0, $this->tokens($this->admin), 'Refused token deleted.');
     $this->assertArrayNotHasKey($this->cookieName(), $this->cookies, 'Cookie cleared.');
+    $this->assertNoSessionLeft();
   }
 
   /**
@@ -129,6 +137,7 @@ class PersistentLoginTest extends TwoFactorKernelTestBase {
     $this->restoreFromCookie();
     $this->assertSame(0, $this->currentUid(), 'Restored session refused.');
     $this->assertCount(0, $this->tokens($this->admin), 'Refused token deleted.');
+    $this->assertNoSessionLeft();
   }
 
   /**
@@ -165,7 +174,21 @@ class PersistentLoginTest extends TwoFactorKernelTestBase {
     $this->assertArrayHasKey($name, $this->cookies, 'Persistent Login cookie kept.');
     $this->cookies = [$name => $this->cookies[$name]];
     $this->logout();
-    return $this->request('GET', '/void-admin-2fa-test/page');
+    // A session not started yet: the browser sends no session cookie.
+    $this->restoredSession = new Session(new MockArraySessionStorage());
+    return $this->request('GET', '/void-admin-2fa-test/page', session: $this->restoredSession);
+  }
+
+  /**
+   * The refused request leaves no account in the session.
+   *
+   * Persistent Login writes the account into a session that is not started
+   * yet (the browser sent no session cookie): ending the PHP session does not
+   * remove it, and the session would be saved at the end of the request with
+   * the account, as a logged-in session for the next requests.
+   */
+  protected function assertNoSessionLeft(): void {
+    $this->assertEmpty($this->restoredSession->get('uid'), 'No account in the session.');
   }
 
   /**

@@ -221,8 +221,16 @@ class LoginGuard implements EventSubscriberInterface {
     if ($this->restoringProvider === NULL || !$event->isMainRequest()) {
       return;
     }
-    if ($this->policy->isRequired($this->currentUser)) {
-      $this->refuse($this->currentUser, $this->restoringProvider);
+    if (!$this->policy->isRequired($this->currentUser)) {
+      return;
+    }
+    $this->refuse($this->currentUser, $this->restoringProvider);
+    // The provider wrote the account into a session not started yet (no
+    // session cookie came with the request): user_logout() cannot end it,
+    // and it would be saved with the account at the end of the request.
+    $request = $event->getRequest();
+    if ($request->hasSession()) {
+      $request->getSession()->clear();
     }
   }
 
