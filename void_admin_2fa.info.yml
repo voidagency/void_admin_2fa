@@ -10,4 +10,4 @@ dependencies:
   - encrypt:encrypt
   - real_aes:real_aes
 'interface translation project': void_admin_2fa
-'interface translation server pattern': modules/contrib/void_admin_2fa/translations/%language.po
+'interface translation server pattern': modules/contrib/%project/translations/%project.%language.po

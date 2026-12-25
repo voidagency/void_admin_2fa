@@ -23,7 +23,10 @@ here="$(cd "$(dirname "$0")" && pwd)"
 : "${E2E_DRUSH:?E2E_DRUSH manquant}"
 read -r -a drush <<<"$E2E_DRUSH"
 
-run_drush() { "${drush[@]}" "$@" </dev/null; }
+# Dossier d'appel : « ddev drush » dépend du dossier courant, et la suite
+# change de dossier (cd "$here") avant Playwright et le nettoyage.
+origin="$PWD"
+run_drush() { (cd "$origin" && "${drush[@]}" "$@" </dev/null); }
 
 run_drush pm:list --status=enabled --field=name | grep -qx void_admin_2fa \
   || { echo "void_admin_2fa n'est pas actif sur ce site" >&2; exit 1; }

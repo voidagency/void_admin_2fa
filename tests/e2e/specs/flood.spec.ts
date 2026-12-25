@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { nextWindow, totp, wrongCode } from '../lib/totp';
-import { account, anonymous, currentUid, enrol, logout, submitCode, submitPassword } from '../lib/twofa';
+import { account, anonymous, currentUid, enrol, ERROR, logout, submitCode, submitPassword } from '../lib/twofa';
 
 /**
  * 5. Flood : mots de passe (cœur, flood_control) et codes (tfa).
@@ -18,7 +18,9 @@ test('password flood of core: unchanged by the second factor', async ({ browser 
     await submitPassword(page, { name: who.name, pass: 'wrong-password' });
   }
   await submitPassword(page, who);
-  await expect(page.locator('.messages--error')).toContainText('failed login attempts for this account');
+  // Drupal 11 répond par une page nue (sans zone de messages), Drupal 10 par
+  // un message d'erreur sur le formulaire : le texte suffit.
+  await expect(page.locator('body')).toContainText('failed login attempts for this account');
   await context.close();
 });
 
@@ -38,7 +40,7 @@ test('code flood of tfa: blocks the code step of the account', async ({ browser 
   }
   await nextWindow();
   await submitCode(page, totp(secret));
-  await expect(page.locator('.messages--error')).toContainText('Failed validation limit reached');
+  await expect(page.locator(ERROR)).toContainText('Failed validation limit reached');
 
   // Depuis un autre navigateur (même IP) : le compte reste bloqué au code ;
   // le mot de passe, lui, passe toujours (compteurs séparés).
@@ -46,6 +48,6 @@ test('code flood of tfa: blocks the code step of the account', async ({ browser 
   await submitPassword(other, who);
   await expect(other).toHaveURL(/\/tfa\/\d+\//);
   await submitCode(other, totp(secret, 1));
-  await expect(other.locator('.messages--error')).toContainText('Failed validation limit reached');
+  await expect(other.locator(ERROR)).toContainText('Failed validation limit reached');
   await context.close();
 });

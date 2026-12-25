@@ -23,7 +23,9 @@ vide les compteurs des comptes de test, puis supprime comptes et rôle à la fin
 Les secrets TOTP sont lus sur la page d'enrôlement (champ du secret à côté du
 QR code) et les codes calculés dans le test (`lib/totp.ts`, RFC 6238). Pas de
 trace ni de vidéo : elles garderaient mots de passe et secrets ; captures
-seulement.
+seulement. Mots de passe et codes de secours sont saisis par `fillSecret`
+(`lib/twofa.ts`) : `fill()` les recopierait dans le message d'erreur d'une
+saisie en échec, donc dans le journal et le rapport.
 
 ## Scénarios
 

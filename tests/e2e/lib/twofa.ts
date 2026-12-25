@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { nextWindow, totp } from './totp';
 
 /**
@@ -20,6 +20,33 @@ export function account(key: string): Account {
   return { name, pass };
 }
 
+/**
+ * Messages d'erreur et de statut, quel que soit le thème : classes du cœur
+ * (--error, --status) ou des thèmes Bootstrap (--danger, --success).
+ */
+export const ERROR = '.messages--error, .messages--danger';
+export const STATUS = '.messages--status, .messages--success';
+
+/** Page de double authentification d'un compte, avec ou sans paramètres. */
+export function tfaOverview(uid = '\\d+'): RegExp {
+  return new RegExp(`/user/${uid}/security/tfa(\\?.*)?$`);
+}
+
+/**
+ * Saisie d'un mot de passe ou d'un code de secours. fill() recopie la valeur
+ * dans le message d'erreur de Playwright (journal, rapport) quand la saisie
+ * échoue ; evaluate() ne recopie pas ses arguments.
+ */
+export async function fillSecret(field: Locator, value: string): Promise<void> {
+  await field.waitFor({ state: 'visible' });
+  await field.evaluate((el, v) => {
+    const input = el as HTMLInputElement;
+    input.value = v;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, value);
+}
+
 /** Préfixe de langue des chemins (E2E_PATH_PREFIX, ex. /fr), vide par défaut. */
 export function p(path: string): string {
   return (process.env.E2E_PATH_PREFIX || '') + path;
@@ -34,7 +61,7 @@ export async function anonymous(browser: Browser): Promise<BrowserContext> {
 export async function submitPassword(page: Page, who: Account): Promise<void> {
   await page.goto(p('/user/login'));
   await page.locator('input[name="name"]').fill(who.name);
-  await page.locator('input[name="pass"]').fill(who.pass);
+  await fillSecret(page.locator('input[name="pass"]'), who.pass);
   await page.locator('form#user-login-form [type="submit"]').first().click();
   await page.waitForLoadState('domcontentloaded');
 }
@@ -78,7 +105,7 @@ export async function status(page: Page, path: string): Promise<number> {
  */
 export async function enrol(page: Page, uid: string, who: Account): Promise<string> {
   await page.goto(p(`/user/${uid}/security/tfa/tfa_totp`));
-  await page.locator('input[name="current_pass"]').fill(who.pass);
+  await fillSecret(page.locator('input[name="current_pass"]'), who.pass);
   await page.locator('form [type="submit"]').filter({ hasText: /Confirm/ }).first().click();
   const seed = page.locator('input[name="seed"]');
   await expect(seed).toBeVisible();
@@ -99,7 +126,7 @@ export async function generateRecoveryCodes(page: Page, uid: string, who: Accoun
   await page.goto(p(`/user/${uid}/security/tfa/tfa_recovery_code/1`));
   const pass = page.locator('input[name="current_pass"]');
   if (await pass.count()) {
-    await pass.fill(who.pass);
+    await fillSecret(pass, who.pass);
     await page.locator('form [type="submit"]').filter({ hasText: /Confirm/ }).first().click();
   }
   await expect(page.locator('.void-admin-2fa-codes-notice')).toContainText('Save these codes now');
@@ -121,7 +148,8 @@ export async function generateRecoveryCodes(page: Page, uid: string, who: Accoun
 /** Déconnexion (page de confirmation du cœur). */
 export async function logout(page: Page): Promise<void> {
   await page.goto(p('/user/logout/confirm'));
-  const button = page.locator('form [type="submit"]').first();
+  // Le formulaire de confirmation, pas un autre formulaire du thème (recherche).
+  const button = page.locator('form#user-logout-confirm [type="submit"]').first();
   if (await button.count()) {
     await button.click();
     await page.waitForLoadState('domcontentloaded');

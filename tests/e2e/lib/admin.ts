@@ -1,5 +1,5 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { account, p } from './twofa';
+import { account, ERROR, fillSecret, p } from './twofa';
 
 /** Contexte connecté comme l'administrateur enrôlé par global-setup. */
 export async function adminContext(browser: Browser): Promise<BrowserContext> {
@@ -24,10 +24,10 @@ export async function uidOf(admin: Page, name: string): Promise<string> {
 /** Remise à zéro du second facteur d'un compte, par le formulaire de tfa. */
 export async function resetSecondFactor(admin: Page, uid: string): Promise<void> {
   await admin.goto(p(`/user/${uid}/security/tfa/disable`));
-  await admin.locator('input[name="current_pass"]').fill(account('ADMIN').pass);
+  await fillSecret(admin.locator('input[name="current_pass"]'), account('ADMIN').pass);
   await admin.locator('form [type="submit"]').filter({ hasText: /Disable/ }).first().click();
   await admin.waitForLoadState('domcontentloaded');
-  await expect(admin.locator('.messages--error')).toHaveCount(0);
+  await expect(admin.locator(ERROR)).toHaveCount(0);
 }
 
 /** Lien de récupération délivré depuis l'administration (opération du compte). */
