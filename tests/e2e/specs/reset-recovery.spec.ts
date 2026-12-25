@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { adminContext, issueRecoveryLink, resetSecondFactor } from '../lib/admin';
-import { account, anonymous, currentUid, enrol, loginWithCode, logout, p, status, submitPassword } from '../lib/twofa';
+import { account, anonymous, currentUid, enrol, ERROR, loginWithCode, logout, p, status, STATUS, submitPassword, tfaOverview } from '../lib/twofa';
 
 /**
  * 3. Compte remis à zéro : pas de grâce, récupération par l'administrateur.
@@ -24,7 +24,7 @@ test('reset account: no grace, recovery link, enrolment again', async ({ browser
 
   // Connexion refusée : aucune grâce.
   await submitPassword(page, who);
-  await expect(page.locator('.messages--error')).toContainText('Ask an administrator for a recovery link');
+  await expect(page.locator(ERROR)).toContainText('Ask an administrator for a recovery link');
   expect(await status(page, `/user/${uid}`)).not.toBe(200);
 
   // Lien de récupération, remis à la main.
@@ -32,10 +32,10 @@ test('reset account: no grace, recovery link, enrolment again', async ({ browser
   await page.goto(link);
   await page.screenshot({ path: test.info().outputPath('3-recovery-form.png'), fullPage: true });
   await page.locator('form [type="submit"]').filter({ hasText: /Set up two-factor authentication/ }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/user/${uid}/security/tfa$`));
+  await expect(page).toHaveURL(tfaOverview(uid));
   // Session limitée à l'enrôlement.
   await page.goto(p(`/user/${uid}`));
-  await expect(page).toHaveURL(new RegExp(`/user/${uid}/security/tfa$`));
+  await expect(page).toHaveURL(tfaOverview(uid));
 
   const second = await enrol(page, uid, who);
   await logout(page);
@@ -43,9 +43,9 @@ test('reset account: no grace, recovery link, enrolment again', async ({ browser
   // Le lien ne resert pas.
   await page.goto(link);
   await page.locator('form [type="submit"]').filter({ hasText: /Set up two-factor authentication/ }).first().click();
-  await expect(page.locator('.messages--error')).toContainText('not valid or was already used');
+  await expect(page.locator(ERROR)).toContainText('not valid or was already used');
 
   await loginWithCode(page, who, second);
-  await expect(page.locator('.messages--status')).toContainText('Last recovery link used on');
+  await expect(page.locator(STATUS)).toContainText('Last recovery link used on');
   await context.close();
 });

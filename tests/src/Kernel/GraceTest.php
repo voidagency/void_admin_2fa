@@ -7,19 +7,29 @@ namespace Drupal\Tests\void_admin_2fa\Kernel;
 use Drupal\Core\Form\FormState;
 use Drupal\tfa\Form\TfaDisableForm;
 use Drupal\user\Entity\Role;
+use Drupal\void_admin_2fa_test\TestTime;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Grace of the first enrolment (3 logins, 7 days) and no grace after reset.
  *
- * Simulated clock (TestTime of the test module), real logins through the
- * tfa login form and the one-time login link.
+ * Simulated clock (TestTime of the test module), frozen: the boundaries are
+ * checked to the second. Real logins through the tfa login form and the
+ * one-time login link.
  *
  * @group void_admin_2fa
  */
 #[RunTestsInSeparateProcesses]
 class GraceTest extends TwoFactorKernelTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->container->get('state')->set(TestTime::BASE, time());
+  }
 
   /**
    * Absent since the activation: first grace login at day 30.

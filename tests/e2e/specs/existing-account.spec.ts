@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { nextWindow, totp, wrongCode } from '../lib/totp';
-import { account, anonymous, currentUid, enrol, generateRecoveryCodes, loginWithCode, logout, p, status, submitCode, submitPassword } from '../lib/twofa';
+import { account, anonymous, currentUid, enrol, ERROR, fillSecret, generateRecoveryCodes, loginWithCode, logout, p, status, submitCode, submitPassword, tfaOverview } from '../lib/twofa';
 
 /**
  * 1. Compte existant d'un rôle soumis, jamais enrôlé.
@@ -12,7 +12,7 @@ test('existing account: grace, enrolment, recovery codes, login with code', asyn
 
   // Grâce : connexion par mot de passe seul, renvoi vers l'enrôlement.
   await submitPassword(page, who);
-  await expect(page).toHaveURL(/\/user\/\d+\/security\/tfa$/);
+  await expect(page).toHaveURL(tfaOverview());
   await expect(page.locator('.messages')).toContainText('You are required to');
   const uid = await currentUid(page);
   await page.screenshot({ path: test.info().outputPath('1-grace-overview.png'), fullPage: true });
@@ -40,7 +40,7 @@ test('existing account: grace, enrolment, recovery codes, login with code', asyn
   await logout(page);
   await submitPassword(page, who);
   await submitCode(page, wrongCode(secret));
-  await expect(page.locator('.messages--error')).toContainText('Invalid application code');
+  await expect(page.locator(ERROR)).toContainText('Invalid application code');
   await expect(page).toHaveURL(/\/tfa\/\d+\//);
 
   // Code de secours : accepté une fois.
@@ -48,7 +48,7 @@ test('existing account: grace, enrolment, recovery codes, login with code', asyn
     await logout(page);
     await submitPassword(page, who);
     await page.locator('a').filter({ hasText: /recovery code/i }).first().click();
-    await page.locator('input[name="code"]').fill(codes[0]);
+    await fillSecret(page.locator('input[name="code"]'), codes[0]);
     await page.locator('form [type="submit"]').filter({ hasText: /Verify/ }).first().click();
     await page.waitForLoadState('domcontentloaded');
   };
@@ -56,7 +56,7 @@ test('existing account: grace, enrolment, recovery codes, login with code', asyn
   await expect(page).not.toHaveURL(/\/tfa\/\d+\//);
   await recoveryLogin();
   await expect(page).toHaveURL(/\/tfa\/\d+\//);
-  await expect(page.locator('.messages--error')).toBeVisible();
+  await expect(page.locator(ERROR)).toBeVisible();
 
   await nextWindow();
   await submitCode(page, totp(secret));
