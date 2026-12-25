@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
- * Bearer tokens of external providers and API keys: no 2FA account.
+ * Providers other than the session and the site OAuth2: no 2FA account.
  *
  * A bearer provider of external identities (keycloak, facebook, google)
  * needs the remote providers: the decision is tested here.
@@ -42,6 +42,9 @@ class ApiAccessSubscriberTest extends UnitTestCase {
       'unknown provider header, 2FA' => ['oauth2', 'other', TRUE, FALSE],
       'api key, 2FA' => ['api_key_auth', NULL, TRUE, TRUE],
       'session cookie, 2FA' => ['cookie', NULL, TRUE, FALSE],
+      'HTTP Basic, 2FA' => ['basic_auth', NULL, TRUE, TRUE],
+      'other provider, 2FA' => ['some_provider', NULL, TRUE, TRUE],
+      'HTTP Basic, exempt or front' => ['basic_auth', NULL, FALSE, FALSE],
       'keycloak bearer, exempt or front' => ['oauth2', 'keycloak', FALSE, FALSE],
       'api key, exempt or front' => ['api_key_auth', NULL, FALSE, FALSE],
     ];
@@ -69,6 +72,8 @@ class ApiAccessSubscriberTest extends UnitTestCase {
       $request->headers->set('X-Auth-Provider', $header);
     }
     $event = new RequestEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+    // Provider noted before the authentication, decision once routed.
+    $subscriber->onBeforeAuthentication($event);
     if ($refused) {
       $this->expectException(AccessDeniedHttpException::class);
     }

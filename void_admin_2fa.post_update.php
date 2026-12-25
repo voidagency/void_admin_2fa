@@ -39,3 +39,23 @@ function void_admin_2fa_post_update_tfa_help_text(): void {
     \Drupal::service('locale.config_manager')->updateConfigTranslations(['tfa.settings']);
   }
 }
+
+/**
+ * Records the enrolments made before the module was installed.
+ *
+ * A reset of such an account gives no grace, as for any account that has
+ * enrolled once.
+ */
+function void_admin_2fa_post_update_existing_enrolments(): void {
+  \Drupal::service('void_admin_2fa.enrolment')->markExistingEnrolments();
+}
+
+/**
+ * Revokes the OAuth tokens of the accounts that require 2FA.
+ *
+ * Tokens issued before the requirement (simple_oauth access and refresh
+ * tokens) stop working; tokens of the other accounts are kept.
+ */
+function void_admin_2fa_post_update_revoke_oauth_tokens(): void {
+  \Drupal::service('void_admin_2fa.policy')->revokeOauthTokens();
+}

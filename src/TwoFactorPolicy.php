@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\void_admin_2fa;
 
 use Drupal\Component\Plugin\PluginManagerInterface;
+use Drupal\Core\Database\DatabaseExceptionWrapper;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\key\KeyRepositoryInterface;
@@ -67,9 +69,11 @@ class TwoFactorPolicy {
   /**
    * Whether the account must use a second factor.
    *
-   * User 1 and the accounts of a required role do. A service account listed
-   * in exempt_accounts does not, unless it has a back-office access: then it
-   * stays subject to 2FA and a warning is logged.
+   * User 1 and the accounts of a required role do. An account of a required
+   * role listed in exempt_accounts (a service account) does not, as long as
+   * it has no back-office access (administrator role flag or one of
+   * BACK_OFFICE_PERMISSIONS): otherwise it stays subject to 2FA and a
+   * warning is logged.
    */
   public function isRequired(AccountInterface $account): bool {
     if ($account->isAnonymous()) {
@@ -131,8 +135,14 @@ class TwoFactorPolicy {
    * Whether the account can reach the back-office.
    */
   public function hasBackOfficeAccess(AccountInterface $account): bool {
-    if ((int) $account->id() === 1 || array_intersect(TwoFactorSettings::requiredRoles(), $account->getRoles(TRUE))) {
+    if ((int) $account->id() === 1) {
       return TRUE;
+    }
+    // A role with the administrator flag has every permission.
+    foreach ($this->entityTypeManager->getStorage('user_role')->loadMultiple($account->getRoles(TRUE)) as $role) {
+      if ($role->isAdmin()) {
+        return TRUE;
+      }
     }
     foreach (self::BACK_OFFICE_PERMISSIONS as $permission) {
       if ($account->hasPermission($permission)) {
@@ -175,6 +185,58 @@ class TwoFactorPolicy {
       $this->warned[$uid] = TRUE;
       $this->logger->warning('@name is listed in exempt_accounts but has a back-office access: it stays subject to two-factor authentication. Exempt accounts must be service accounts without back-office access.', ['@name' => $account->getAccountName()]);
     }
+  }
+
+  /**
+   * Revokes the OAuth tokens (simple_oauth) of the 2FA accounts.
+   *
+   * Access and refresh tokens issued before the requirement stop working;
+   * tokens of the other accounts (integrations, service accounts) are kept.
+   * Nothing to do without simple_oauth.
+   *
+   * @return int
+   *   Number of tokens deleted.
+   */
+  public function revokeOauthTokens(): int {
+    if (!$this->entityTypeManager->hasDefinition('oauth2_token')) {
+      return 0;
+    }
+    $storage = $this->entityTypeManager->getStorage('oauth2_token');
+    try {
+      $ids = $this->subjectTokenIds($storage);
+    }
+    catch (DatabaseExceptionWrapper $e) {
+      // Table of the tokens not created yet (simple_oauth being installed).
+      $this->logger->warning('OAuth tokens not checked: @message', ['@message' => $e->getMessage()]);
+      return 0;
+    }
+    if ($ids) {
+      $storage->delete($storage->loadMultiple($ids));
+      $this->logger->notice('@count OAuth tokens of accounts that require two-factor authentication revoked.', ['@count' => count($ids)]);
+    }
+    return count($ids);
+  }
+
+  /**
+   * IDs of the OAuth tokens of the 2FA accounts.
+   *
+   * @return int[]
+   *   Token IDs.
+   */
+  protected function subjectTokenIds(EntityStorageInterface $storage): array {
+    $uids = [];
+    foreach ($storage->getAggregateQuery()->accessCheck(FALSE)->groupBy('auth_user_id')->execute() as $row) {
+      if (!empty($row['auth_user_id'])) {
+        $uids[] = (int) $row['auth_user_id'];
+      }
+    }
+    $subject = [];
+    foreach ($uids ? $this->entityTypeManager->getStorage('user')->loadMultiple($uids) : [] as $account) {
+      if ($this->isRequired($account)) {
+        $subject[] = (int) $account->id();
+      }
+    }
+    return $subject ? array_values($storage->getQuery()->accessCheck(FALSE)->condition('auth_user_id', $subject, 'IN')->execute()) : [];
   }
 
   /**

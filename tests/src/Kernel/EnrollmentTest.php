@@ -99,7 +99,9 @@ class EnrollmentTest extends TwoFactorKernelTestBase {
     $this->assertSame(200, $this->requestAs($this->admin, 'GET', "/user/$uid/security/tfa/tfa_totp")->getStatusCode(), 'TOTP setup.');
     $this->assertSame(200, $this->requestAs($this->admin, 'GET', '/securite/double-authentification')->getStatusCode(), 'Help page.');
     $this->assertSame(200, $this->requestAs($this->admin, 'GET', '/user/logout/confirm')->getStatusCode(), 'Logout.');
-    $this->assertSame(200, $this->requestAs($this->admin, 'GET', "/user/$uid/edit?pass-reset-token=x")->getStatusCode(), 'Password after a one-time link.');
+    // The token kept in the session by tfa is checked: see the Functional
+    // SessionTest for the one-time link.
+    $this->assertSame(403, $this->requestAs($this->admin, 'GET', "/user/$uid/edit?pass-reset-token=x")->getStatusCode(), 'Any password reset token: closed.');
   }
 
   /**

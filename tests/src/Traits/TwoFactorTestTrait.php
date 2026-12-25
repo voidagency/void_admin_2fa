@@ -24,6 +24,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
  * Accounts, key and HTTP helpers of the void_admin_2fa tests.
@@ -136,8 +137,11 @@ trait TwoFactorTestTrait {
 
   /**
    * Sends a request through the HTTP kernel, with the kept cookies.
+   *
+   * $session: the session of the request, to read it afterwards (by default
+   * the kernel gives each request a new in-memory session).
    */
-  protected function request(string $method, string $uri, array $parameters = [], array $headers = [], ?string $content = NULL): Response {
+  protected function request(string $method, string $uri, array $parameters = [], array $headers = [], ?string $content = NULL, ?SessionInterface $session = NULL): Response {
     // Each PHP-FPM request starts without form errors; the test process
     // keeps the static flag of the previous request.
     (new \ReflectionProperty(FormState::class, 'anyErrors'))->setValue(NULL, FALSE);
@@ -146,6 +150,9 @@ trait TwoFactorTestTrait {
     $request = Request::create($uri, $method, $parameters, $this->cookies, [], [], $content);
     foreach ($headers as $name => $value) {
       $request->headers->set($name, $value);
+    }
+    if ($session) {
+      $request->setSession($session);
     }
     $response = $this->container->get('http_kernel')->handle($request);
     $this->container->get('http_kernel')->terminate($request, $response);

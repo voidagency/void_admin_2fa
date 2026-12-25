@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\void_admin_2fa\Kernel;
 
 use Drupal\Core\Test\AssertMailTrait;
+use Drupal\user\Entity\Role;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -106,6 +107,8 @@ class LoginFlowTest extends TwoFactorKernelTestBase {
   public function testWronglyExemptAccount(): void {
     $this->setSetting('void_admin_2fa', ['exempt_accounts' => ['technical', 'listed_admin']]);
     $logger = $this->captureLogs();
+    // A back-office access: a role with an administration permission.
+    Role::load('administrator')->grantPermission('access administration pages')->save();
     $this->createAccount('listed_admin', ['administrator']);
 
     $this->submitLogin('/void-admin-2fa-test/core-login', 'listed_admin');
@@ -136,6 +139,18 @@ class LoginFlowTest extends TwoFactorKernelTestBase {
     $this->assertSame(0, $this->currentUid(), 'Wrong code: no login.');
     $this->submitEntryForm($this->admin, $this->totp($seed));
     $this->assertSame((int) $this->admin->id(), $this->currentUid(), 'The tfa login is kept by the guard.');
+  }
+
+  /**
+   * Key changed since the enrolment: the login stops at the password step.
+   */
+  public function testKeyChangedSinceEnrolment(): void {
+    $this->enrol($this->admin);
+    static::setRandomKey();
+    $this->container->get('void_admin_2fa.policy')->resetKeyStatus();
+    $response = $this->submitLogin('/user/login', 'admin');
+    $this->assertSame(0, $this->currentUid());
+    $this->assertStringContainsString('the encryption key has changed since your application was set up', (string) $response->getContent());
   }
 
   /**

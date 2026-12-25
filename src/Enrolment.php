@@ -7,8 +7,10 @@ namespace Drupal\void_admin_2fa;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Session\SessionManagerInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
+use Drupal\persistent_login\TokenManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use Psr\Log\LoggerInterface;
@@ -30,6 +32,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * No mail: every event is logged (channel void_admin_2fa) with the account,
  * the author, the time and the IP address.
+ *
+ * At enrolment, at a reset and when a recovery link is used, the other
+ * sessions of the account are deleted (as core does when the password
+ * changes), with its Persistent Login tokens if that module is installed;
+ * an unused recovery link is revoked at enrolment and at a reset.
  */
 class Enrolment {
 
@@ -46,6 +53,8 @@ class Enrolment {
     protected TimeInterface $time,
     protected RequestStack $requestStack,
     protected LoggerInterface $logger,
+    protected SessionManagerInterface $sessionManager,
+    protected ?TokenManager $persistentLoginTokens = NULL,
   ) {}
 
   /**
@@ -63,10 +72,11 @@ class Enrolment {
   }
 
   /**
-   * Whether the account is in a session opened by a recovery link.
+   * Creation time of the TOTP secret of the account, 0 without one.
    */
-  public function isRecoverySession(int|string $uid): bool {
-    return (bool) $this->get($uid, 'recovery_session');
+  public function seedCreated(int|string $uid): int {
+    $seed = $this->userData->get('tfa', (int) $uid, 'tfa_totp_seed');
+    return is_array($seed) ? (int) ($seed['created'] ?? 0) : 0;
   }
 
   /**
@@ -76,8 +86,7 @@ class Enrolment {
    * cheap when nothing changed.
    */
   public function recordEnrolment(UserInterface $account, ?AccountInterface $author = NULL): void {
-    $seed = $this->userData->get('tfa', (int) $account->id(), 'tfa_totp_seed');
-    $created = is_array($seed) ? (int) ($seed['created'] ?? 0) : 0;
+    $created = $this->seedCreated($account->id());
     if (!$this->isActive($account->id()) || (int) $this->get($account->id(), 'seed') === $created) {
       return;
     }
@@ -90,6 +99,8 @@ class Enrolment {
     $this->set($uid, 'seed', $created);
     $this->set($uid, 'last_enrolled', $now);
     $this->userData->delete('void_admin_2fa', (int) $uid, 'recovery_session');
+    $this->userData->delete('void_admin_2fa', (int) $uid, 'recovery');
+    $this->closeOtherSessions($account);
     $this->log('notice', $first ? 'First enrolment of @name' : 'New enrolment of @name', $account, $author ?? $account);
   }
 
@@ -197,7 +208,10 @@ class Enrolment {
       $this->log('warning', 'Invalid or used recovery link presented for @name', $account, NULL);
       return 'invalid';
     }
-    if ($this->policy->isTfaEnrolled($account->id())) {
+    // The account must still be active, subject to 2FA and without an
+    // application: otherwise the link would open a full session.
+    if (!$account->isActive() || !$this->policy->isRequired($account) || $this->policy->isTfaEnrolled($account->id())) {
+      $this->log('warning', 'Recovery link of @name refused: the account is blocked, no longer subject to two-factor authentication, or already enrolled', $account, NULL);
       return 'invalid';
     }
     if ($this->time->getRequestTime() > (int) $recovery['expires']) {
@@ -213,9 +227,8 @@ class Enrolment {
   public function useRecovery(UserInterface $account): void {
     $recovery = $this->get($account->id(), 'recovery');
     $this->userData->delete('void_admin_2fa', (int) $account->id(), 'recovery');
-    $now = $this->time->getRequestTime();
-    $this->set($account->id(), 'recovery_session', $now);
-    $this->set($account->id(), 'last_recovery', $now);
+    $this->set($account->id(), 'last_recovery', $this->time->getRequestTime());
+    $this->closeOtherSessions($account);
     $this->log('warning', 'Recovery link of @name used (issued by @issuer)', $account, $account, ['@issuer' => is_array($recovery) ? $recovery['author'] : '?']);
   }
 
@@ -223,7 +236,12 @@ class Enrolment {
    * Logs a reset of the second factor made with the tfa form.
    */
   public function recordReset(UserInterface $account, ?AccountInterface $author): void {
-    if ($this->get($account->id(), 'seed') !== NULL && !$this->isActive($account->id())) {
+    if ($this->isActive($account->id())) {
+      return;
+    }
+    $this->userData->delete('void_admin_2fa', (int) $account->id(), 'recovery');
+    $this->closeOtherSessions($account);
+    if ($this->get($account->id(), 'seed') !== NULL) {
       $this->userData->delete('void_admin_2fa', (int) $account->id(), 'seed');
       $this->log('warning', 'Second factor of @name reset', $account, $author);
     }
@@ -239,6 +257,8 @@ class Enrolment {
   public function detectReset(UserInterface $account): void {
     if ($this->get($account->id(), 'seed') !== NULL && !$this->isActive($account->id())) {
       $this->userData->delete('void_admin_2fa', (int) $account->id(), 'seed');
+      $this->userData->delete('void_admin_2fa', (int) $account->id(), 'recovery');
+      $this->closeOtherSessions($account);
       $this->logger->warning('Second factor of @name (uid @uid) found reset (drush tfa:reset-user or other tool), noticed at @time from @ip.', [
         '@name' => $account->getAccountName(),
         '@uid' => $account->id(),
@@ -246,6 +266,35 @@ class Enrolment {
         '@ip' => $this->requestStack->getCurrentRequest()?->getClientIp() ?? 'cli',
       ]);
     }
+  }
+
+  /**
+   * Deletes the sessions and Persistent Login tokens of the account.
+   *
+   * The session of the current request, if it is one of them, is written
+   * again at the end of the request: callers renew or close it.
+   */
+  protected function closeOtherSessions(UserInterface $account): void {
+    $this->sessionManager->delete((int) $account->id());
+    $this->persistentLoginTokens?->clearUsersTokens($account);
+  }
+
+  /**
+   * Marks the accounts enrolled before the module saw them.
+   *
+   * Their enrolment is recorded as the first one: a reset gives them no
+   * grace. Run at install and by an update.
+   */
+  public function markExistingEnrolments(): int {
+    $count = 0;
+    foreach (array_keys($this->userData->get('tfa', NULL, 'tfa_user_settings') ?: []) as $uid) {
+      if ($this->isActive($uid) && !$this->hasEnrolledBefore($uid)) {
+        $this->set($uid, 'enrolled_once', $this->time->getRequestTime());
+        $this->set($uid, 'seed', $this->seedCreated($uid));
+        $count++;
+      }
+    }
+    return $count;
   }
 
   /**

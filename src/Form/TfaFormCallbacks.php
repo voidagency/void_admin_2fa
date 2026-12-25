@@ -29,7 +29,7 @@ final class TfaFormCallbacks {
     }
     $form['#validate'][] = [self::class, 'validateKey'];
     $form['#submit'] = $form['#submit'] ?? ['::submitForm'];
-    array_unshift($form['#submit'], [self::class, 'markTfaLogin']);
+    array_unshift($form['#submit'], [self::class, $object instanceof EntryForm ? 'markCodeLogin' : 'markTfaLogin']);
     $form['void_admin_2fa_help'] = self::helpLink(-100);
   }
 
@@ -38,6 +38,13 @@ final class TfaFormCallbacks {
    */
   public static function markTfaLogin(array &$form, FormStateInterface $form_state): void {
     \Drupal::service('void_admin_2fa.login_guard')->markTfaLogin();
+  }
+
+  /**
+   * Marks the login as made through the code form of tfa.
+   */
+  public static function markCodeLogin(array &$form, FormStateInterface $form_state): void {
+    \Drupal::service('void_admin_2fa.login_guard')->markCodeLogin();
   }
 
   /**
@@ -140,11 +147,19 @@ final class TfaFormCallbacks {
 
   /**
    * Records the enrolment once the TOTP setup is saved.
+   *
+   * The setup asks for the password and a code of the new application: the
+   * session of the owner is marked as opened with that code, with a new
+   * session ID (the other sessions of the account are deleted).
    */
   public static function recordSetup(array &$form, FormStateInterface $form_state): void {
     $account = $form_state->getValue('account');
-    if ($account instanceof UserInterface) {
-      \Drupal::service('void_admin_2fa.enrolment')->recordEnrolment($account, \Drupal::currentUser());
+    if (!$account instanceof UserInterface) {
+      return;
+    }
+    \Drupal::service('void_admin_2fa.enrolment')->recordEnrolment($account, \Drupal::currentUser());
+    if ((int) \Drupal::currentUser()->id() === (int) $account->id()) {
+      \Drupal::service('void_admin_2fa.verified_session')->upgradeAfterSetup($account);
     }
   }
 

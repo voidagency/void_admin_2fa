@@ -52,3 +52,13 @@ void_admin_2fa_test.restricted:
     _controller: '\Drupal\void_admin_2fa_test\Controller\TestController::whoami'
   requirements:
     _permission: 'void admin 2fa test everyday+void admin 2fa test restricted'
+
+# A route that accepts HTTP Basic (core basic_auth), as REST routes may.
+void_admin_2fa_test.basic:
+  path: '/void-admin-2fa-test/basic'
+  defaults:
+    _controller: '\Drupal\void_admin_2fa_test\Controller\TestController::whoami'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    _auth: ['basic_auth', 'cookie']

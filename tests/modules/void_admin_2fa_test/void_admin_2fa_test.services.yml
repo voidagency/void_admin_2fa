@@ -9,3 +9,8 @@ services:
     arguments: ['@state']
     tags:
       - { name: event_subscriber }
+  void_admin_2fa_test.early_login:
+    class: Drupal\void_admin_2fa_test\EventSubscriber\EarlyLogin
+    arguments: ['@state', '@entity_type.manager']
+    tags:
+      - { name: event_subscriber }
