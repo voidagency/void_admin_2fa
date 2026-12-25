@@ -25,7 +25,7 @@ test('password flood of core: unchanged by the second factor', async ({ browser 
 });
 
 test('code flood of tfa: blocks the code step of the account', async ({ browser }) => {
-  const threshold = Number(process.env.E2E_TFA_THRESHOLD || 6);
+  const threshold = Number(process.env.E2E_TFA_THRESHOLD || 5);
   const who = account('FLOODCODE');
   const context = await anonymous(browser);
   const page = await context.newPage();

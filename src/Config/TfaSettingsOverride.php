@@ -54,6 +54,11 @@ final class TfaSettingsOverride implements ConfigFactoryOverrideInterface {
       'users_without_tfa_redirect' => TRUE,
       'reset_pass_skip_enabled' => FALSE,
       'encryption' => TwoFactorSettings::KEY_ID,
+      // Wrong codes (TOTP and recovery codes, one counter): 5 per hour and
+      // per account, whatever the IP.
+      'tfa_flood_threshold' => 5,
+      'tfa_flood_window' => 3600,
+      'tfa_flood_uid_only' => 1,
     ];
   }
 

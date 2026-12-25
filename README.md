@@ -16,6 +16,13 @@ qui ne passent pas par le second facteur.
   n'a plus d'effet sur ces valeurs. Les permissions `admin tfa settings` et
   `disable own tfa` ne sont données à aucun rôle ; personne ne désactive son
   propre second facteur.
+- **Flood des codes** : 5 codes faux par heure et par compte, quelle que soit
+  l'adresse IP (`tfa_flood_threshold: 5`, `tfa_flood_window: 3600`,
+  `tfa_flood_uid_only: 1`, imposés). Codes TOTP et codes de secours
+  partagent le même compteur ; un code juste le remet à zéro. Le compte reste
+  bloqué à l'étape du code (le mot de passe passe toujours) jusqu'à la fin de
+  la fenêtre, ou jusqu'au déblocage par un administrateur (module
+  flood_control, ou vidage de l'événement `tfa.failed_validation`).
 - **Premier enrôlement** : l'utilisateur configure lui-même son application.
   Avant cela, une période de grâce courte (nombre de connexions et durée
   réglables) laisse le travail courant ouvert et refuse les accès sensibles
@@ -195,8 +202,10 @@ l'enrôlement, l'aide et la déconnexion.
 - Une remise à zéro faite par `drush tfa:reset-user` est journalisée par le
   module à la tentative de connexion suivante, sans auteur (l'auteur figure
   dans le journal de TFA).
-- Le flood des codes est celui de TFA (réglages `tfa_flood_*`), distinct du
-  flood des mots de passe du cœur.
+- Le flood des codes est celui de TFA (événement `tfa.failed_validation`),
+  distinct du flood des mots de passe du cœur : un blocage des codes ne
+  déclenche pas les événements de blocage du cœur. Une surcharge
+  `$config['tfa.settings']` dans `settings.php` change aussi ses seuils.
 
 ## Prérequis
 

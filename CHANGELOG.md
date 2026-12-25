@@ -49,6 +49,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 - Tests de bout en bout Playwright (`tests/e2e`) : compte existant, nouveau
   compte, remise à zéro et récupération, compte non soumis, flood.
 
+### Modifié
+- Flood des codes imposé : 5 codes faux par heure et par compte, quelle que
+  soit l'adresse IP (TFA : 6 en 5 minutes). Codes TOTP et codes de secours
+  comptés ensemble. Valeurs enregistrées aussi par une mise à jour
+  (`drush updatedb`) ; une surcharge `$config['tfa.settings']` dans
+  `settings.php` passe toujours avant.
+
 ### Corrigé
 - Accès sensible refusé pendant la grâce : la page 403 dit pourquoi et donne
   le lien de configuration de la double authentification et celui de la page
@@ -58,4 +65,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   pages de TFA et la page d'aide.
 - `tests/e2e/run.sh` : mots de passe des comptes de test tirés au sort par le
   site et lus sur la sortie de drush, plus passés en argument de
-  `drush user:create`.
+  `drush user:create`. Seuil de flood des codes lu avec l'option
+  `--include-overridden` de drush (l'option employée n'existait pas : le
+  seuil par défaut était toujours pris).

@@ -79,7 +79,7 @@ export E2E_NEW_NAME="e2e2fa_new_$suffix" E2E_NEW_PASS="$(openssl rand -base64 18
 
 # Seuils du site, et compteurs de flood des comptes de test vidés.
 export E2E_USER_LIMIT="$(run_drush config:get user.flood user_limit --format=string 2>/dev/null || echo 5)"
-export E2E_TFA_THRESHOLD="$(run_drush config:get tfa.settings tfa_flood_threshold --include-overridden-values --format=string 2>/dev/null || echo 6)"
+export E2E_TFA_THRESHOLD="$(run_drush config:get tfa.settings tfa_flood_threshold --include-overridden --format=string 2>/dev/null || echo 5)"
 clear_flood
 
 cd "$here"
