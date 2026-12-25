@@ -34,6 +34,9 @@ function void_admin_2fa_install($is_syncing) {
 
   // Accounts that set up tfa before: a reset gives them no grace.
   \Drupal::service('void_admin_2fa.enrolment')->markExistingEnrolments();
+
+  // OAuth tokens issued to 2FA accounts before the requirement.
+  \Drupal::service('void_admin_2fa.policy')->revokeOauthTokens();
 }
 
 /**

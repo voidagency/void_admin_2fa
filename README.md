@@ -240,8 +240,9 @@ est conservée.
   concerné, même avec des permissions d'administration (voir le rapport
   d'état).
 - Le premier enrôlement n'est pas confirmé par un canal indépendant.
-- Les jetons OAuth émis avant l'activation du module restent valides jusqu'à
-  leur expiration.
+- Les jetons OAuth (simple_oauth) des comptes soumis sont révoqués à
+  l'installation et par la mise à jour ; un compte qui devient soumis plus
+  tard garde ses jetons jusqu'à leur expiration.
 - Une surcharge `$config['tfa.settings']` dans `settings.php` passe avant le
   module.
 - Une remise à zéro faite par `drush tfa:reset-user` est journalisée par le

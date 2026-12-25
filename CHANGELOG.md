@@ -15,6 +15,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 - Un compte soumis n'est authentifié que par le cookie de session et les
   jetons OAuth2 du site : HTTP Basic et tout autre fournisseur sont refusés
   (auparavant : seuls la clé d'API et les jetons externes l'étaient).
+- À l'installation, et par `drush updatedb` sur les sites qui ont déjà le
+  module, les jetons OAuth (simple_oauth, jetons d'accès et de
+  rafraîchissement) des comptes soumis sont révoqués : les applications de
+  ces comptes doivent obtenir un nouveau jeton. Les jetons des autres
+  comptes (intégrations, comptes de service) sont gardés.
 - `exempt_accounts` agit comme documenté : un compte de service listé qui a
   un rôle soumis sans accès au back-office n'est plus soumis (auparavant la
   liste n'avait pas d'effet).
