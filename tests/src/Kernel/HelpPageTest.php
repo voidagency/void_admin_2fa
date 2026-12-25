@@ -112,7 +112,10 @@ class HelpPageTest extends TwoFactorKernelTestBase {
   }
 
   /**
-   * The negotiation gives the administration theme to tfa and help pages.
+   * The negotiation gives the administration theme to the 2FA pages.
+   *
+   * The tfa pages, the help page and the recovery link page: all shown to
+   * visitors before their second factor works.
    *
    * Checked on the negotiation service: in a kernel test the theme of a
    * request is negotiated with the route of the test (the bottom of the
@@ -121,7 +124,7 @@ class HelpPageTest extends TwoFactorKernelTestBase {
   public function testAdministrationTheme(): void {
     $negotiator = $this->container->get('theme.negotiator');
     $provider = $this->container->get('router.route_provider');
-    foreach (['tfa.login', 'tfa.entry', 'tfa.overview', 'void_admin_2fa.help'] as $route_name) {
+    foreach (['tfa.login', 'tfa.entry', 'tfa.overview', 'void_admin_2fa.help', 'void_admin_2fa.recovery'] as $route_name) {
       $route_match = new RouteMatch($route_name, $provider->getRouteByName($route_name));
       $this->assertSame('claro', $negotiator->determineActiveTheme($route_match), $route_name);
     }

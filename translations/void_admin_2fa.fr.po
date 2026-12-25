@@ -133,8 +133,11 @@ msgstr "Codes de secours restants : @count."
 msgid "Generate new recovery codes (the current ones will stop working)"
 msgstr "Générer de nouveaux codes de secours (les codes actuels ne fonctionneront plus)"
 
-msgid "This page needs an active two-factor authentication. Set up your authenticator application first."
-msgstr "Cette page exige une double authentification active. Configurez d'abord votre application d'authentification."
+msgid "Two-factor authentication required"
+msgstr "Double authentification requise"
+
+msgid "Your role requires two-factor authentication. This page stays closed until you set it up."
+msgstr "Votre rôle exige la double authentification. Cette page reste fermée tant que vous ne l'avez pas configurée."
 
 msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
 msgstr "Votre double authentification a été réinitialisée. Demandez un lien de récupération à un administrateur pour la configurer à nouveau."

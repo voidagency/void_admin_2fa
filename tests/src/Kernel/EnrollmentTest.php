@@ -66,6 +66,30 @@ class EnrollmentTest extends TwoFactorKernelTestBase {
   }
 
   /**
+   * Grace: the 403 page says why and links to the setup and the help page.
+   *
+   * In the page itself, not only in a status message: a theme without a
+   * messages region would show a bare 403.
+   */
+  public function testSensitiveRouteExplainsRefusal(): void {
+    $uid = $this->admin->id();
+    $response = $this->requestAs($this->admin, 'GET', '/admin/people');
+    $content = (string) $response->getContent();
+    $this->assertSame(403, $response->getStatusCode());
+    $this->assertStringContainsString('<title>Two-factor authentication required', $content);
+    $this->assertStringContainsString('Your role requires two-factor authentication. This page stays closed until you set it up.', $content);
+    $this->assertStringContainsString('href="/user/' . $uid . '/security/tfa"', $content);
+    $this->assertStringContainsString('href="/securite/double-authentification"', $content);
+    // Shown once: no status message repeating it.
+    $this->assertStringNotContainsString('This page needs an active two-factor authentication', $content);
+
+    // Not HTML: plain 403, no page.
+    $response = $this->requestAs($this->admin, 'GET', '/admin/people', [], ['X-Requested-With' => 'XMLHttpRequest']);
+    $this->assertSame(403, $response->getStatusCode());
+    $this->assertStringNotContainsString('This page stays closed', (string) $response->getContent());
+  }
+
+  /**
    * Grace: everyday work, enrolment, help and logout stay open.
    */
   public function testOpenRoutesInGrace(): void {
@@ -151,9 +175,9 @@ class EnrollmentTest extends TwoFactorKernelTestBase {
   /**
    * Sends a request as the account.
    */
-  protected function requestAs(UserInterface $account, string $method, string $uri) {
+  protected function requestAs(UserInterface $account, string $method, string $uri, array $parameters = [], array $headers = []) {
     $this->container->get('current_user')->setAccount($account);
-    return $this->request($method, $uri);
+    return $this->request($method, $uri, $parameters, $headers);
   }
 
 }

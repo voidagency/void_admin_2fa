@@ -48,3 +48,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 - Pages tfa et page d'aide dans le thème d'administration.
 - Tests de bout en bout Playwright (`tests/e2e`) : compte existant, nouveau
   compte, remise à zéro et récupération, compte non soumis, flood.
+
+### Corrigé
+- Accès sensible refusé pendant la grâce : la page 403 dit pourquoi et donne
+  le lien de configuration de la double authentification et celui de la page
+  d'aide, au lieu d'un 403 sans explication. Toujours 403 ; simple 403 en JSON
+  et AJAX.
+- Page du lien de récupération dans le thème d'administration, comme les
+  pages de TFA et la page d'aide.
+- `tests/e2e/run.sh` : mots de passe des comptes de test tirés au sort par le
+  site et lus sur la sortie de drush, plus passés en argument de
+  `drush user:create`.

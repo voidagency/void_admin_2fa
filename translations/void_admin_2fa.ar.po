@@ -97,8 +97,11 @@ msgstr "رموز الاسترداد المتبقية: @count."
 msgid "Generate new recovery codes (the current ones will stop working)"
 msgstr "إنشاء رموز استرداد جديدة (ستتوقف الرموز الحالية عن العمل)"
 
-msgid "This page needs an active two-factor authentication. Set up your authenticator application first."
-msgstr "تتطلب هذه الصفحة مصادقة ثنائية مفعّلة. أعدّ تطبيق المصادقة أولًا."
+msgid "Two-factor authentication required"
+msgstr "المصادقة الثنائية مطلوبة"
+
+msgid "Your role requires two-factor authentication. This page stays closed until you set it up."
+msgstr "يتطلب دورك المصادقة الثنائية. تبقى هذه الصفحة مغلقة إلى أن تُعدّها."
 
 msgid "Your two-factor authentication was reset. Ask an administrator for a recovery link to set it up again."
 msgstr "تمت إعادة تعيين المصادقة الثنائية. اطلب من أحد المسؤولين رابط استرداد لإعدادها من جديد."

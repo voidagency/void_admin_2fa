@@ -41,7 +41,8 @@ qui ne passent pas par le second facteur.
 - **Page d'aide** publique `/securite/double-authentification` (anglais,
   français, arabe) : toute application compatible TOTP convient ; Microsoft
   Authenticator et Google Authenticator en exemples.
-- **Thème** : pages de TFA et page d'aide dans le thème d'administration.
+- **Thème** : pages de TFA, page d'aide et page du lien de récupération dans
+  le thème d'administration.
 
 ### Intégrations optionnelles
 
@@ -153,6 +154,10 @@ route :
 - dont le nom commence par `entity.user.` (sauf la page du compte),
   `entity.user_role.`, `user.admin_`, `user.role_`, `system.modules_`,
   `system.theme`, `config.`.
+
+La page 403 dit pourquoi (le rôle exige la double authentification) et donne
+le lien de configuration du compte et celui de la page d'aide ; une requête
+JSON ou AJAX reçoit un simple 403.
 
 Restent ouverts le travail courant permis par les autres permissions,
 l'enrôlement, l'aide et la déconnexion.

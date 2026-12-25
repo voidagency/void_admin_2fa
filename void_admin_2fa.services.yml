@@ -31,7 +31,7 @@ services:
 
   void_admin_2fa.enrollment_subscriber:
     class: Drupal\void_admin_2fa\EventSubscriber\EnrollmentSubscriber
-    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@void_admin_2fa.sensitive_routes', '@current_user', '@entity_type.manager', '@messenger']
+    arguments: ['@void_admin_2fa.policy', '@void_admin_2fa.enrolment', '@void_admin_2fa.sensitive_routes', '@current_user', '@entity_type.manager', '@messenger', '@main_content_renderer.html', '@current_route_match']
     tags:
       - { name: event_subscriber }
 
