@@ -5,15 +5,54 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changements de comportement
+- La session porte ce que la connexion a prouvé (code de l'application,
+  grâce avec le mot de passe seul, lien de récupération pour l'enrôlement
+  seul) ; une session d'un compte soumis sans cette marque est fermée. **À la
+  mise à jour, chaque compte soumis se reconnecte une fois.** Une session
+  ouverte avant que le compte devienne soumis est fermée : la connexion
+  suivante ouvre la grâce.
+- Un compte soumis n'est authentifié que par le cookie de session et les
+  jetons OAuth2 du site : HTTP Basic et tout autre fournisseur sont refusés
+  (auparavant : seuls la clé d'API et les jetons externes l'étaient).
+- `exempt_accounts` agit comme documenté : un compte de service listé qui a
+  un rôle soumis sans accès au back-office n'est plus soumis (auparavant la
+  liste n'avait pas d'effet).
+- Pendant la grâce, sont aussi refusés : les pages de TFA d'un autre compte,
+  les réglages de TFA, la remise à zéro d'un second facteur, les comptes et
+  rôles servis par JSON:API ou REST, les routes qui vérifient un accès sur un
+  compte ou un rôle.
+- Page du lien de récupération : même réponse que le compte existe ou non ;
+  10 liens faux par heure et par adresse IP au plus.
+
 ### Corrigé
 - Intégration de Persistent Login (« se souvenir de moi ») : les sessions
   rouvertes par son cookie suivent les mêmes règles que les connexions
-  interactives. Pour un compte soumis, la session rouverte est fermée et
-  renvoyée au formulaire de connexion (le formulaire du code de TFA n'a pas
-  de case « se souvenir de moi ») ; elle ne compte pas de connexion de grâce.
-  Les jetons Persistent Login du compte sont supprimés à l'enrôlement, à la
-  remise à zéro du second facteur et à l'utilisation d'un lien de
-  récupération. Sans Persistent Login, rien ne change.
+  interactives ; pour un compte soumis, la session est fermée et ne compte
+  pas de connexion de grâce. Les jetons Persistent Login du compte sont
+  supprimés à l'enrôlement, à la remise à zéro et à l'utilisation d'un lien
+  de récupération. Sans Persistent Login, rien ne change.
+- Une connexion refusée (formulaire du cœur sur une autre route, lien de
+  connexion unique d'un compte remis à zéro, connexion JSON, connexion avant
+  le routage) ne laisse plus de session authentifiée, et ne produit plus
+  d'avertissement PHP `session_destroy()`.
+- Une session de grâce ou de récupération est fermée quand le compte
+  configure son application ailleurs ; la session où il la configure passe
+  au niveau « code » avec un nouvel identifiant. À l'enrôlement, à la remise
+  à zéro et à l'utilisation d'un lien de récupération, les autres sessions du
+  compte sont supprimées.
+- Formulaire du compte après un lien de connexion unique : le jeton
+  `pass-reset-token` est comparé à celui que TFA garde en session.
+- Lien de récupération : refusé si le compte est bloqué, n'est plus soumis
+  ou a configuré une application ; révoqué à l'enrôlement et à la remise à
+  zéro ; utilisé une seule fois même pour deux envois simultanés.
+- Demande de mot de passe JSON : le corps est lu comme le cœur le lit (JSON,
+  quel que soit le type de contenu).
+- Comptes déjà enrôlés dans TFA avant le module : enregistrés comme enrôlés
+  (installation et `drush updatedb`) ; une remise à zéro ne leur donne pas de
+  grâce.
+- Une connexion hors ligne de commande sans route n'est plus prise pour
+  Drush.
 
 ## [1.0.0-beta1] - 2026-12-25
 

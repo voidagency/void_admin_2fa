@@ -39,8 +39,19 @@ qui ne passent pas par le second facteur.
   double authentification du compte.
 - **Connexions** : seules les connexions passées par TFA (formulaire de
   connexion et de code, lien de connexion unique) sont gardées pour un compte
-  soumis ; les autres sont fermées. La connexion JSON et l'envoi du mail de
-  mot de passe JSON ne servent pas les comptes soumis.
+  soumis ; les autres sont fermées, sans laisser de session. La connexion
+  JSON et l'envoi du mail de mot de passe JSON ne servent pas les comptes
+  soumis. Seuls le cookie de session et les jetons OAuth2 du site
+  authentifient un compte soumis (pas HTTP Basic, ni clé d'API).
+- **Sessions** : la connexion marque la session : code de l'application,
+  grâce (mot de passe seul) ou récupération (enrôlement seul). Une session
+  d'un compte soumis sans cette marque est fermée (session ouverte avant que
+  le compte soit soumis, avant cette version, ou rouverte par un cookie
+  « se souvenir de moi »). Une session de grâce ou de récupération est
+  fermée quand le compte configure son application ailleurs ; celle où il la
+  configure passe au niveau « code », avec un nouvel identifiant de session.
+  À l'enrôlement, à la remise à zéro et à l'utilisation d'un lien de
+  récupération, les autres sessions du compte sont supprimées.
 - **Journal** : canal `void_admin_2fa` (enrôlement, remise à zéro, connexions
   de grâce, récupération délivrée, utilisée, invalide ou expirée), avec le
   compte, l'auteur, l'heure et l'adresse IP. Le titulaire voit à sa connexion
@@ -120,7 +131,8 @@ $settings['void_admin_2fa'] = [
   // 'required_roles_override' => ['administrator', 'webmaster'],
   // Comptes de service sans accès au back-office, par nom ou uid.
   'exempt_accounts' => ['api_client'],
-  // Période de grâce du premier enrôlement.
+  // Période de grâce du premier enrôlement : nombre de connexions, et jours
+  // après la première (0 : pas de limite de durée, seul le nombre compte).
   'grace_logins' => 3,
   'grace_days' => 7,
   // Validité d'un lien de récupération, en heures.
@@ -150,10 +162,12 @@ rôles d'un site :
 
 ### Comptes exemptés
 
-`exempt_accounts` ne vaut que pour des comptes de service sans accès au
-back-office. Un compte listé qui a un rôle soumis ou une permission
-d'administration reste soumis, avec un avertissement au journal et au
-rapport d'état. Le compte 1 n'est jamais exempté.
+`exempt_accounts` sort de l'obligation un compte de service qui a un rôle
+soumis (par exemple un rôle d'API listé dans `required_roles`) sans accès au
+back-office. Un compte listé qui a un rôle à drapeau administrateur ou une
+permission d'administration (`BACK_OFFICE_PERMISSIONS`) reste soumis, avec
+un avertissement au journal et au rapport d'état. Le compte 1 n'est jamais
+exempté.
 
 ### Accès refusés pendant la grâce
 
@@ -166,7 +180,12 @@ route :
   `/user/{user}/cancel` ;
 - dont le nom commence par `entity.user.` (sauf la page du compte),
   `entity.user_role.`, `user.admin_`, `user.role_`, `system.modules_`,
-  `system.theme`, `config.`.
+  `system.theme`, `config.`, `jsonapi.user--`, `jsonapi.user_role--`,
+  `rest.entity.user.`, `rest.entity.user_role.` ;
+- qui vérifie un accès sur un compte ou un rôle (`_entity_access`,
+  `_entity_create_access`), sauf la page du compte ;
+- de TFA pour un autre compte, les réglages de TFA et la remise à zéro d'un
+  second facteur.
 
 La page 403 dit pourquoi (le rôle exige la double authentification) et donne
 le lien de configuration du compte et celui de la page d'aide ; une requête
@@ -227,7 +246,12 @@ est conservée.
   module.
 - Une remise à zéro faite par `drush tfa:reset-user` est journalisée par le
   module à la tentative de connexion suivante, sans auteur (l'auteur figure
-  dans le journal de TFA).
+  dans le journal de TFA) ; les autres sessions du compte sont supprimées à
+  ce moment-là.
+- Pendant la configuration, TFA garde le secret TOTP et les codes de secours
+  dans le cache de formulaire (6 heures) : comportement de TFA.
+- Le comptage des connexions de grâce n'est pas verrouillé : deux connexions
+  simultanées peuvent n'en compter qu'une.
 - Le flood des codes est celui de TFA (événement `tfa.failed_validation`),
   distinct du flood des mots de passe du cœur : un blocage des codes ne
   déclenche pas les événements de blocage du cœur. Une surcharge
@@ -240,6 +264,18 @@ commande de récupération.
 
 ## Tests
 
-- Kernel et Unit : `tests/` (groupe `void_admin_2fa`). Les intégrations
-  optionnelles sont simulées par le module de test `void_admin_2fa_test`.
+- Kernel et Unit : `tests/src/Kernel`, `tests/src/Unit` (groupe
+  `void_admin_2fa`). Les intégrations optionnelles sont simulées par le
+  module de test `void_admin_2fa_test`.
+- Functional : `tests/src/Functional`, requêtes HTTP réelles avec sessions
+  et cookies (en CLI, les tests Kernel n'enregistrent aucune session). Il
+  faut un serveur web sur le site de test et la même clé pour le serveur et
+  phpunit, par exemple :
+
+  ```sh
+  export TFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
+  php -S 127.0.0.1:8888 .ht.router.php &
+  SIMPLETEST_BASE_URL=http://127.0.0.1:8888 SIMPLETEST_DB=sqlite://localhost/tmp/t.sqlite \
+    vendor/bin/phpunit -c core/phpunit.xml.dist modules/contrib/void_admin_2fa/tests/src/Functional
+  ```
 - Navigateur (Playwright) : `tests/e2e/README.md`.
